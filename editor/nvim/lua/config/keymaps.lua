@@ -209,3 +209,36 @@ Steps:
 		end)
 	end, { desc = "Commit changes with Copilot generated message" })
 end
+
+-- Copy formatted snippet with filename and line numbers
+do
+	map("x", "<leader>y", function()
+		local mode = vim.fn.mode()
+		local vpos = vim.fn.getpos("v")
+		local curpos = vim.fn.getpos(".")
+		local start_line = math.min(vpos[2], curpos[2])
+		local end_line = math.max(vpos[2], curpos[2])
+
+		local lines
+		if vim.fn.getregion then
+			lines = vim.fn.getregion(vpos, curpos, { type = mode })
+		else
+			lines = vim.api.nvim_buf_get_lines(0, start_line - 1, end_line, false)
+		end
+		local content = table.concat(lines, "\n")
+
+		local filename = vim.fn.expand("%:~:.")
+		if filename == "" then
+			filename = "[No Name]"
+		end
+		local filetype = vim.bo.filetype or ""
+
+		local formatted = string.format("%s:L%d-L%d\n```%s\n%s\n```", filename, start_line, end_line, filetype, content)
+
+		vim.fn.setreg("+", formatted)
+		vim.fn.setreg('"', formatted)
+
+		vim.api.nvim_feedkeys(vim.api.nvim_replace_termcodes("<Esc>", true, false, true), "n", false)
+		vim.notify(string.format("Copied %s:L%d-L%d to clipboard", filename, start_line, end_line), vim.log.levels.INFO)
+	end, { desc = "Copy formatted code with file and line references" })
+end
