@@ -67,4 +67,20 @@ return {
 			end
 		end,
 	},
+	{
+		"rcarriga/nvim-dap-ui",
+		optional = true,
+		config = function(_, opts)
+			local dap = require("dap")
+			local dapui = require("dapui")
+			dapui.setup(opts)
+			dap.listeners.after.event_initialized["dapui_config"] = function()
+				dapui.open({})
+			end
+			-- Prevent DAP UI from abruptly closing when the program finishes,
+			-- allowing output/variable inspection until manually closed with <leader>du
+			dap.listeners.before.event_terminated["dapui_config"] = nil
+			dap.listeners.before.event_exited["dapui_config"] = nil
+		end,
+	},
 }
