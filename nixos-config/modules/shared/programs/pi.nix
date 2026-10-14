@@ -16,6 +16,7 @@ in
           "npm:pi-auto-theme"
           "npm:pi-diet-ripgrep"
           "npm:pi-nvim"
+          "npm:@upstash/context7-pi"
         ];
       };
     };
