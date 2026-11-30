@@ -27,3 +27,15 @@ map("n", "<leader>Ra", function() vim.cmd.RustLsp("codeAction") end, { buffer = 
 
 -- Hover actions
 map("n", "K", function() vim.cmd.RustLsp({ "hover", "actions" }) end, { buffer = buf, silent = true, desc = "Rust Hover Actions" })
+
+-- Format only injected SQL queries without touching Rust code
+map("n", "<leader>Rq", function()
+	require("conform").format({ formatters = { "injected" }, timeout_ms = 5000 })
+end, { buffer = buf, desc = "Rust Format Injected SQL" })
+
+vim.api.nvim_buf_create_user_command(buf, "FormatSql", function()
+	require("conform").format({ formatters = { "injected" }, timeout_ms = 5000 })
+end, { desc = "Format injected SQL queries" })
+
+-- Prevent rust-analyzer semantic tokens from overriding injected language highlights (e.g. SQLx)
+vim.api.nvim_set_hl(0, "@lsp.type.string.rust", {})

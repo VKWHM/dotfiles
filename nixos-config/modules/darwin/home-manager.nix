@@ -69,6 +69,7 @@ in {
     }: {
       imports = [
         ./apps.nix
+        ./rex.nix
         # Shared
         ../shared/whmconfig.nix
         ../shared/shell.nix
@@ -79,7 +80,6 @@ in {
         enable = true;
         link.nvim = true;
         link.vim = true;
-        link.tmux = true;
         link.wezterm = false;
         link.opencode = true;
       };

@@ -26,8 +26,7 @@ in {
         "--layout=reverse"
         "--border"
         "--bind=ctrl-r:toggle-preview,ctrl-t:toggle-preview-wrap,ctrl-e:preview-up,ctrl-y:preview-down,ctrl-f:preview-page-down,ctrl-b:preview-page-up,ctrl-a:toggle-all"
-        "--tmux=center,80%,90%"
-      ];
+      ] ++ lib.optional config.home.whmConfig.link.tmux "--tmux=center,80%,90%";
       defaultCommand = defaultCmd;
       changeDirWidget = {
         command = "fd --type=d --hidden --strip-cwd-prefix --exclude .git";
@@ -54,7 +53,7 @@ in {
         border = colorPalette.surface0;
         label = colorPalette.text;
       };
-      tmux = {
+      tmux = mkIf config.home.whmConfig.link.tmux {
         enableShellIntegration = true;
         shellIntegrationOptions = [
           "-p 80%,70%"
@@ -74,7 +73,7 @@ in {
           src = inputs.forgit;
         }
       ];
-      sessionVariables = {
+      sessionVariables = mkIf config.home.whmConfig.link.tmux {
         FORGIT_FZF_DEFAULT_OPTS = "--tmux=center,80%,70%";
       };
     };

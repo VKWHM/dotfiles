@@ -10,7 +10,7 @@ return {
 		---@type opencode.Opts
 		vim.g.opencode_opts = {
 			provider = {
-				enabled = "tmux",
+				enabled = vim.env.TMUX and "tmux" or "snacks",
 				tmux = {
 					options = "-h",
 				},

@@ -187,12 +187,11 @@ _ask_copilot_explain() {
   zle redisplay
 }
 
-tp() { # tmux directory session creation
+tp() {
   local dir_path=""
   local dir_name="$1"
-  shift
-  if [ -z $dir_name ]; then
-    echo "Usage: t <prject directory>"
+  if [[ -z "$dir_name" ]]; then
+    echo "Usage: tp <project directory>"
     return 1
   fi
   if [[ -d $dir_name ]]; then
@@ -203,6 +202,10 @@ tp() { # tmux directory session creation
   else
     echo "[-] Directory '$dir_name' not found in zoxide"
     return 1
+  fi
+  if [[ -n "$REX_SESSION" || "$OSTYPE" == darwin* && -z "$TMUX" ]]; then
+    "${REX_BIN_DIR:+$REX_BIN_DIR/}rex" do worktree_go "path=$dir_path"
+    return $?
   fi
   local session_name="$dir_name"
   cd "$dir_path" || return 1

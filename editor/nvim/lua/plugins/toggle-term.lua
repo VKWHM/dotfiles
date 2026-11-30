@@ -28,6 +28,9 @@ return {
 			local opts = { buffer = 0 }
 
 			keymap.set("t", "xx", [[<c-\><c-n>]], opts)
+			if vim.g.loaded_rex_navigator then
+				return
+			end
 			keymap.set("t", "<C-h>", [[<Cmd>wincmd h<CR>]], opts)
 			keymap.set("t", "<C-j>", [[<Cmd>wincmd j<CR>]], opts)
 			keymap.set("t", "<C-k>", [[<Cmd>wincmd k<CR>]], opts)

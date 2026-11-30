@@ -227,11 +227,16 @@ install_neovim() {
 
 install_common_tools() {
   install_package vim || echo "[-] Failed to install vim."
-  install_package tmux || echo "[-] Failed to install tmux."
-  if [[ ! -d ~/.tmux/plugins/tpm ]]; then
-    git clone https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm
+  if [[ "$OSTYPE" == darwin* ]]; then
+    install_package wezterm || echo "[-] Failed to install wezterm."
+    install_package worktrunk || return 1
+    brew tap tru2dagame/fzf-rex https://github.com/tru2dagame/fzf-rex.git && brew install tru2dagame/fzf-rex/fzf-rex || return 1
+  else
+    install_package tmux || return 1
+    if [[ ! -d ~/.tmux/plugins/tpm ]]; then
+      git clone https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm
+    fi
   fi
-  [[ "$OSTYPE" == "darwin"* ]] && install_package wezterm || echo "[-] Failed to install wezterm."
 }
 
 install_tools() {
@@ -247,7 +252,7 @@ install_tools() {
 }
 
 install_configs() {
-  if [["$OSTYPE" == "darwin"* ]]; then
+  if [[ "$OSTYPE" == "darwin"* ]]; then
     echo "[*] Installing JetBrains Mono Nerd Font..."
     brew install font-jetbrains-mono-nerd-font
   fi
@@ -256,7 +261,11 @@ install_configs() {
   # Linking configuration files
   link_config "$WHMCONFIG/editor/vimrc" "$HOME/.vimrc"
   link_config "$WHMCONFIG/editor/nvim" "$HOME/.config/nvim"
-  link_config "$WHMCONFIG/terminal/tmux.conf" "$HOME/.tmux.conf"
+  if [[ "$OSTYPE" == darwin* ]]; then
+    python3 "$WHMCONFIG/terminal/rex/install.py" || return 1
+  else
+    link_config "$WHMCONFIG/terminal/tmux.conf" "$HOME/.tmux.conf"
+  fi
   link_config "$WHMCONFIG/terminal/wezterm" "$HOME/.config/wezterm"
   link_config "$WHMCONFIG/terminal/wezterm/wezterm.lua" "$HOME/.wezterm.lua"
   link_config "$WHMCONFIG/terminal/ghostty/shaders/ripple_cursor.glsl" "$HOME/.config/ghostty/shaders/ripple_cursor.glsl"

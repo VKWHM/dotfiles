@@ -115,7 +115,7 @@ in {
           {app = "/Applications/WhatsApp.app/";}
           {app = "/Applications/Telegram.app/";}
           {spacer = {small = true;};}
-          {app = "/Applications/Ghostty.app/";}
+          {app = "/Applications/Rex.app/";}
           {app = "/Applications/Obsidian.app/";}
           {app = "/Applications/Zed.app/";}
           {app = "/Applications/Firefox.app/";}

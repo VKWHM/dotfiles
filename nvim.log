@@ -1,0 +1,3 @@
+WRN 2026-11-30T21:37:53.264 ?.5990     server_start:197: Failed to start server: operation not permitted: /var/folders/mf/dkp2kvrx5ws6j37qqvpxhl_h0000gn/T/nvim.vkwhm/keu5rh/nvim.5990.0
+WRN 2026-11-30T21:39:25.787 ?.6943     server_start:197: Failed to start server: operation not permitted: /var/folders/mf/dkp2kvrx5ws6j37qqvpxhl_h0000gn/T/nvim.vkwhm/Qun0Rq/nvim.6943.0
+WRN 2026-11-30T21:39:30.822 ?.7012     server_start:197: Failed to start server: operation not permitted: /var/folders/mf/dkp2kvrx5ws6j37qqvpxhl_h0000gn/T/nvim.vkwhm/VPyCzf/nvim.7012.0

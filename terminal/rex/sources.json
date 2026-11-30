@@ -1,0 +1,17 @@
+{
+  "rex-navigator": {
+    "owner": "baggiponte", "repo": "rex-navigator.nvim",
+    "rev": "6dc3f2fd3e3abe4738b3f7ba4185d3a5fb1c247f",
+    "hash": "sha256-y9nz9j3GEHuoMqAvxpiAbAW69jErhZOfdJcLnpgVMjA="
+  },
+  "rex-worktrunk": {
+    "owner": "haxybaxy", "repo": "rex-worktrunk",
+    "rev": "1ff9ba6fea2f31b37be23a028041abd49b0f42a5",
+    "hash": "sha256-xjn/QnYwJcvMovuXDL/Zwa0pveAHxkHVw6Ki483uHgg="
+  },
+  "rex-fzf-links": {
+    "owner": "daehyeok", "repo": "rex-fzf-links",
+    "rev": "b34a038aefa2afaa3c2f255706e45c07198be865",
+    "hash": "sha256-KerSbFhQx4neHxlQfk9+4PrHNyw5wz2rWixAhsy+W34="
+  }
+}

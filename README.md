@@ -35,7 +35,8 @@ A comprehensive, Nix-powered development environment that streamlines system con
 ### **Terminal & Shell Excellence**
 
 - **WezTerm**: Modern terminal emulator with dynamic theming and persistent sessions
-- **Tmux Integration**: 
+- **Rex on macOS**: Command-key pane navigation, Git worktree sessions, and searchable pane output.
+- **Tmux on Linux**:
   - FZF-powered search (URLs, Base64, file paths, Docker IDs, IPs, etc.)
   - Enhanced buffer management with PCRE regex support
   - floax plugin for floating windows
@@ -101,6 +102,7 @@ whm_shell/
 │   ├── starship_latte.toml     # Starship config (light theme)
 │   └── starship_mocha.toml     # Starship config (dark theme)
 ├── terminal/                    # Terminal emulator configurations
+│   ├── rex/                    # Modular Rex configuration for macOS
 │   ├── tmux.conf               # Tmux configuration (vi mode, mouse, key bindings)
 │   ├── wezterm/                # WezTerm configuration (events, keymaps, plugins, themes)
 │   └── opencode/               # OpenCode configuration (agents, commands, themes)
@@ -320,3 +322,28 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 ---
 
 **Note**: This project has evolved from a simple dotfiles collection into a comprehensive, Nix-powered development environment with reproducible configurations, modular architecture, and cross-platform consistency. The architecture prioritizes maintainability, extensibility, and seamless user experience across macOS and Linux platforms.
+
+### Rex on macOS
+
+The Darwin Home Manager profile installs the Rex configuration, its pinned Lua plugins,
+and fzf-rex. Rex.app is a prerequisite. Apply the profile with `nix run .#build-switch`.
+For the shell installer, `./install.sh -c` links the configuration and fetches its pinned
+Lua plugins. Reload with `rex config reload` after activation. Linux uses tmux.
+
+| Keys | Action |
+| --- | --- |
+| ⌘D / ⇧⌘D | Split right / down |
+| ⌘←↓↑→ | Focus the adjacent pane |
+| Ctrl-H/J/K/L | Move through Neovim splits and across Rex pane edges |
+| ⌘R, then arrows | Resize repeatedly. Enter or Escape finishes |
+| ⌘T / ⌘1–9 | New tab / go to numbered tab |
+| ⌘K | Switch sessions |
+| ⇧⌘G | Pick a Git worktree and open its session |
+| ⇧⌘L | Find a link or path in pane output to open or copy |
+| ⇧⌘Y | Yank a command, email address, IP, UUID, MAC, number, or Docker ID from pane output |
+| ⇧⌘R | Reload the Rex configuration |
+
+`tp <directory-or-zoxide-query>` opens or reuses a session by its absolute directory.
+For session switches from the CLI, enable Remote Control in Rex Settings → Rex Server.
+The Darwin Pi configuration includes pi-rex-agents. Rex plugin revisions live in
+`terminal/rex/sources.json`. Neovim loads its navigator from the same checkout as Rex.

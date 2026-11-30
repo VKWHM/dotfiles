@@ -5,7 +5,7 @@
   ...
 }: {
   programs.sesh = {
-    enable = true;
+    enable = config.home.whmConfig.link.tmux;
     enableAlias = true;
     enableTmuxIntegration = true;
     icons = true;
