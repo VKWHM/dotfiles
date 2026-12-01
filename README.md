@@ -324,7 +324,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 ### Rex development workspaces
 
 Rex.app is a prerequisite on macOS. The Darwin Home Manager profile supplies
-the configuration and pinned Worktrunk integration. Apply it with
+the configuration and pinned Worktrunk and rex-fingers integrations. Apply it with
 `nix run .#build-switch`. Run `rex config check` and `rex config reload` in a
 Rex pane after applying configuration changes.
 
@@ -336,6 +336,14 @@ Rex pane after applying configuration changes.
 | ⌥⌘[ / ⌥⌘] | Navigate back / forward |
 | ⌥⌘A | View Activity |
 | ⌥⌘M | Minimize the focused float |
+| ⌥F | Show smart hints in the focused terminal |
+
+Type a hint to copy its value, hold Shift to paste it into the pane, or hold
+Control to open a URL or local path. Escape closes the picker. Hints include
+paths, URLs, email and IP addresses, UUIDs, short Docker IDs, Docker digests,
+MAC addresses, and commands after the Powerlevel10k or Starship prompt symbol.
+Hints use the live screen. Output that scrolls off while hints are active can
+retain its hint letters in scrollback.
 
 Each new checkout session opens Neovim beside a shell. Use **Worktree: switch /
 create…** from a checkout and **Worktree: remove…** when you are ready to remove
@@ -361,5 +369,6 @@ operations belong to the server that owns the checkout.
 Use the client's **Forward Port…** action for remote development servers.
 
 For a manual macOS setup, `./install.sh -c` links the baseline configuration
-and fetches the pinned Worktrunk plugin. The Home Manager profile supplies the
+and fetches the pinned Rex plugins. The manual installer builds rex-fingers
+with Go 1.26 or newer on PATH. The Home Manager profile supplies the
 optional packages and per-host settings.

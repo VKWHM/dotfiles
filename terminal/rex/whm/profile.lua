@@ -1,7 +1,9 @@
+local config_home = os.getenv("XDG_CONFIG_HOME") or (os.getenv("HOME") .. "/.config")
 local profile = {
 	mac_keys = true,
 	roots = { os.getenv("HOME") },
 	hosts = {},
+	hints_binary = config_home .. "/rex/plugins/rex-fingers/bin/rex-fingers",
 }
 
 local loaded, settings = pcall(require, "whm_profile")

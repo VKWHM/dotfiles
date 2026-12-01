@@ -8,6 +8,7 @@
 }: let
   user = "vkwhm";
   fontsFiles = import ../shared/fonts.nix pkgs;
+  whatsappAppId = 310633997;
   masAppIds = lib.concatMapStringsSep " " toString (lib.attrValues config.homebrew.masApps);
 in {
   system.primaryUser = user;
@@ -51,7 +52,7 @@ in {
       "xcode" = 497799835;
       "bitwarden" = 1352778147;
       "nextdns" = 1464122853;
-      "whatsapp" = 310633997;
+      "whatsapp" = whatsappAppId;
       "telegram" = 747648890;
     };
   };
@@ -67,10 +68,17 @@ in {
     }
 
     installed_mas_apps="$(run_mas list)"
+    whatsapp_bundle="/Applications/WhatsApp.app"
     for app_id in ${masAppIds}; do
-      if ! grep -Eq "^[[:space:]]*''${app_id}[[:space:]]" <<< "$installed_mas_apps"; then
-        run_mas install "$app_id" || run_mas get "$app_id"
+      if grep -Eq "^[[:space:]]*''${app_id}[[:space:]]" <<< "$installed_mas_apps"; then
+        continue
       fi
+      # mas can miss an installed WhatsApp bundle when Spotlight has not indexed it.
+      if [[ "$app_id" == ${toString whatsappAppId} && -s "$whatsapp_bundle/Contents/_MASReceipt/receipt" ]] &&
+        [[ "$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$whatsapp_bundle/Contents/Info.plist" 2>/dev/null)" == net.whatsapp.WhatsApp ]]; then
+        continue
+      fi
+      run_mas install "$app_id" || run_mas get "$app_id"
     done
     unset -f run_mas
   '');

@@ -9,10 +9,24 @@
   inherit (lib) escapeShellArg;
   configDir = "${config.xdg.configHome}/rex";
   checkoutDir = "${config.home.homeDirectory}/${config.home.whmConfig.dotDir}/terminal/rex";
-  worktrunkCache = "${config.xdg.dataHome}/whm-rex/rex-worktrunk";
   sources = builtins.fromJSON (builtins.readFile (root + "/sources.json"));
+  fingers = pkgs.buildGoModule {
+    pname = "rex-fingers";
+    version = "0.5.0";
+    src = pkgs.fetchFromGitHub sources.rex-fingers;
+    vendorHash = "sha256-UOIehihuKwGSGWnvMIqVUIQ4MJLRGvmKs9fpfwGXFp8=";
+    nativeCheckInputs = [pkgs.unixtools.hexdump];
+    postInstall = ''
+      cp -R lua "$out/lua"
+    '';
+  };
+  plugins = {
+    rex-fingers = fingers;
+    rex-worktrunk = pkgs.fetchFromGitHub sources.rex-worktrunk;
+  };
   profile = {
     mac_keys = pkgs.stdenv.hostPlatform.isDarwin;
+    hints_binary = "${configDir}/plugins/rex-fingers/bin/rex-fingers";
     inherit (cfg) roots hosts floats;
     nvim_session_dir =
       if cfg.nvimResume
@@ -48,7 +62,7 @@ in {
           if [[ "$source" == "${builtins.storeDir}/"*-home-manager-files/"$relative" ]]; then
             return
           fi
-          if [[ "$path" == */plugins/rex-worktrunk ]]; then
+          if [[ "$path" == */plugins/* ]]; then
             revision="''${source#"$legacy/"}"
             if [[ "$source" == "$legacy/"* && "$revision" =~ ^[0-9a-f]{40}$ ]]; then
               return
@@ -63,7 +77,9 @@ in {
 
       checkRexLink ${escapeShellArg "${configDir}/init.lua"} ${escapeShellArg "${checkoutDir}/init.lua"}
       checkRexLink ${escapeShellArg "${configDir}/whm"} ${escapeShellArg "${checkoutDir}/whm"}
-      checkRexLink ${escapeShellArg "${configDir}/plugins/rex-worktrunk"} ${escapeShellArg worktrunkCache}
+      ${lib.concatMapStringsSep "\n" (
+        name: "checkRexLink ${escapeShellArg "${configDir}/plugins/${name}"} ${escapeShellArg "${config.xdg.dataHome}/whm-rex/${name}"}"
+      ) (builtins.attrNames plugins)}
       # Home Manager matches forced targets by prefix.
       checkRexLink ${escapeShellArg "${configDir}/whm_profile.lua"} ""
       ${lib.optionalString cfg.nvimResume ''
@@ -81,13 +97,12 @@ in {
         force = true;
       };
       "rex/whm_profile.lua".text = "return assert(rex.json.decode(${builtins.toJSON (builtins.toJSON profile)}))";
-      "rex/plugins/rex-worktrunk" = {
-        source = pkgs.fetchFromGitHub sources.rex-worktrunk;
-        force = true;
-      };
     } // lib.optionalAttrs cfg.nvimResume {
       "rex/whm-nvim-resume".text = "${profile.nvim_session_dir}\n";
-    };
+    } // lib.mapAttrs' (name: source: lib.nameValuePair "rex/plugins/${name}" {
+      inherit source;
+      force = true;
+    }) plugins;
     home.packages = with pkgs; [fzf jq worktrunk];
   };
 }

@@ -33,6 +33,8 @@ for name, source in plugins.items():
             url = f"https://github.com/{source['owner']}/{source['repo']}.git"
             subprocess.run(git + ["fetch", "-q", "--depth=1", url, source["rev"]], check=True)
             subprocess.run(git + ["checkout", "-q", "--detach", source["rev"]], check=True)
+            if name == "rex-fingers":
+                subprocess.run(["go", "build", "-o", "bin/rex-fingers", "."], cwd=checkout, check=True)
             checkout.rename(target)
 
 for dest, target in links.items():

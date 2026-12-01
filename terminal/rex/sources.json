@@ -1,4 +1,10 @@
 {
+  "rex-fingers": {
+    "owner": "xeind",
+    "repo": "rex-fingers",
+    "rev": "eb5b22b7782980f82cd9edc018198a4455d6c843",
+    "hash": "sha256-mji+3n8FxTJ8qMvzx2L3bOfdgZmKoNw6QDL/ZlYuKjE="
+  },
   "rex-worktrunk": {
     "owner": "haxybaxy",
     "repo": "rex-worktrunk",
