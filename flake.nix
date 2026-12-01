@@ -27,10 +27,6 @@
       url = "github:steipete/homebrew-tap";
       flake = false;
     };
-    homebrew-tap-opencode = {
-      url = "github:sst/homebrew-tap";
-      flake = false;
-    };
     disko = {
       url = "github:nix-community/disko";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -79,7 +75,6 @@
     homebrew-bundle,
     homebrew-core,
     homebrew-cask,
-    homebrew-tap-opencode,
     homebrew-tap-steipete,
     home-manager,
     nixpkgs,
@@ -149,7 +144,6 @@
                 link.nvim = true;
                 link.vim = true;
                 link.tmux = args.lib.mkDefault true;
-                link.opencode = true;
               };
               utils.theme.appearance =
                 if isDesktop
@@ -196,7 +190,6 @@
                   "homebrew/homebrew-core" = homebrew-core;
                   "homebrew/homebrew-cask" = homebrew-cask;
                   "homebrew/homebrew-bundle" = homebrew-bundle;
-                  "sst/homebrew-tap" = homebrew-tap-opencode;
                   "steipete/homebrew-tap" = homebrew-tap-steipete;
                 };
                 mutableTaps = true;

@@ -8,15 +8,9 @@
   root = ../../../../terminal/rex;
   sources = builtins.fromJSON (builtins.readFile (root + "/sources.json"));
   scry = pkgs.callPackage ./rex-scry.nix {};
-  pi = config.programs.pi-coding-agent.package;
   profile = {
     mac_keys = pkgs.stdenv.hostPlatform.isDarwin;
     inherit (cfg) roots hosts tasks floats;
-    pi_resume = cfg.piResume;
-    pi_command =
-      if config.programs.pi-coding-agent.enable && pi != null
-      then lib.getExe pi
-      else "pi";
     scry_command = if cfg.diagnostics then lib.getExe scry else null;
     nvim_session_dir =
       if cfg.nvimResume
@@ -50,8 +44,6 @@ in {
     };
     diagnostics = lib.mkEnableOption "the pinned Rex Scry diagnostics trial";
     floats = lib.mkEnableOption "reusable Git and scratch floats";
-    piResume = lib.mkEnableOption "Rex resume for a plain Pi conversation";
-    piWorkers = lib.mkEnableOption "the pinned Pi Rex worker extension";
     nvimResume = lib.mkEnableOption "Neovim Program Resume in Rex";
   };
 

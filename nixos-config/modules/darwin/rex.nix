@@ -7,7 +7,6 @@
 in {
   home.whmConfig.rex = {
     enable = true;
-    piResume = true;
     roots = [config.home.homeDirectory];
     tasks."${dot_dir}" = [
       {

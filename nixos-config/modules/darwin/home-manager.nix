@@ -81,7 +81,6 @@ in {
         link.nvim = true;
         link.vim = true;
         link.wezterm = false;
-        link.opencode = true;
       };
       utils.theme.appearance = "auto";
       # programs = {} // import ../shared/home-manager.nix { inherit config pkgs lib; };

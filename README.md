@@ -28,14 +28,14 @@ A comprehensive, Nix-powered development environment that streamlines system con
 - **LazyVim-based**: Modern Lua configuration with lazy-loading plugins
 - **AI Integration**: Copilot for intelligent code completion and commit message generation
 - **LSP Support**: Nixd, yamlls, and comprehensive language server ecosystem
-- **Custom Plugins**: cowboy.nvim (development utilities), opencode.nvim (CLI integration), smear-cursor (smooth visual cursor)
+- **Custom Plugins**: cowboy.nvim (development utilities), smear-cursor (smooth visual cursor)
 - **Completion**: Blink.cmp for advanced fuzzy completion
 - **Enhanced Debugging**: Integrated debugging tools and enhanced markdown support
 
 ### **Terminal & Shell Excellence**
 
 - **WezTerm**: Modern terminal emulator with dynamic theming and persistent sessions
-- **Rex** — Git checkout sessions, native Activity, project tasks, and Pi conversation resume on macOS.
+- **Rex** — Git checkout sessions, native Activity, and project tasks on macOS.
 - **Tmux on Linux**:
   - FZF-powered search (URLs, Base64, file paths, Docker IDs, IPs, etc.)
   - Enhanced buffer management with PCRE regex support
@@ -60,7 +60,6 @@ A comprehensive, Nix-powered development environment that streamlines system con
 - **Sesh**: Session manager for shell environments
 - **Gemini CLI**: Integration for AI-powered development assistance
 - **Git**: Enhanced workflow with custom aliases and utilities
-- **OpenCode**: Terminal-integrated development environment with agents and commands
 
 ## 📁 Project Structure
 
@@ -76,7 +75,7 @@ whm_shell/
 │   │   ├── darwin/              # macOS-specific modules (apps, brews, casks, home-manager)
 │   │   ├── nixos/               # NixOS-specific modules (polybar, rofi, disk-config, packages)
 │   │   └── shared/              # Cross-platform modules
-│   │       ├── programs/        # Program configs (bat, btop, fzf, opencode, sesh, starship, tmux, zsh)
+│   │       ├── programs/        # Program configs (bat, btop, fzf, sesh, starship, tmux, zsh)
 │   │       └── utils/           # Utility modules (Catppuccin theming, theme management)
 │   ├── apps/                    # Flake apps (apply, build-switch scripts)
 │   └── overlays/                # Custom Nix package overlays
@@ -104,8 +103,7 @@ whm_shell/
 ├── terminal/                    # Terminal emulator configurations
 │   ├── rex/                    # Modular Rex configuration for macOS
 │   ├── tmux.conf               # Tmux configuration (vi mode, mouse, key bindings)
-│   ├── wezterm/                # WezTerm configuration (events, keymaps, plugins, themes)
-│   └── opencode/               # OpenCode configuration (agents, commands, themes)
+│   └── wezterm/                # WezTerm configuration (events, keymaps, plugins, themes)
 ├── flake.nix                    # Main Nix flake configuration
 ├── install.sh                   # Bootstrap installer script (non-Nix systems)
 └── AGENTS.md                    # Project guide and coding standards
@@ -326,7 +324,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 ### Rex development workspaces
 
 Rex.app is a prerequisite on macOS. The Darwin Home Manager profile supplies
-the configuration, pinned Worktrunk integration, and Pi 1.7.0. Apply it with
+the configuration and pinned Worktrunk integration. Apply it with
 `nix run .#build-switch`. Run `rex config check` and `rex config reload` in a
 Rex pane after applying configuration changes.
 
@@ -349,10 +347,6 @@ continues to serve tmux sessions.
 output available after exit. **Rerun Last Project Task** uses the last command
 from that session since the configuration was loaded. The Darwin profile
 includes **Check Git diff** for this repository and its linked worktrees.
-Use **Open Pi in Checkout** to launch the pinned Pi binary and bring the
-conversation back with Rex Program Resume. In Neovim, `:PiSessions` selects
-the destination before sending context when several interactive Pi sessions
-share a checkout.
 
 In **Settings → Notifications → Program Activity**, keep tab indicators on
 and limit notifications and sounds to **Blocked** and **Error** if you want
@@ -366,8 +360,6 @@ The `home.whmConfig.rex` options allow per-host opt-in for these trials.
 - `floats` adds **Show Git…** and **Show Scratch Shell…**. A minimized float
   keeps running and can be raised from the same tab and checkout.
 - `nvimResume` enables per-instance editor session restore with Neovim 0.12+.
-- `piWorkers` adds the pinned Pi worker extension. Pilot a named read-only
-  worker in a minimized layer before using managed write worktrees.
 
 On a Linux development host with Rex Server installed, enable the same
 Home Manager module with `home.whmConfig.rex.enable = true` and declare its own

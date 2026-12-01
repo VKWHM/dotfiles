@@ -1,8 +1,0 @@
-{
-  "theme": "catppuccin-latte",
-  "defaultThinkingLevel": "high",
-  "packages": [
-    "git:github.com/carderne/pi-nvim@2432a5030bd2bf0826714581dfcb35bb322ead9d",
-    "npm:pi-system-theme@0.5.0"
-  ]
-}

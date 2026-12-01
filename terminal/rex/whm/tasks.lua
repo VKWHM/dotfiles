@@ -63,21 +63,6 @@ function M.setup(profile)
 			return start_task(run.path, run.task, profile.scry_command)
 		end,
 	})
-
-	rex.action({
-		name = "whm_pi_open",
-		title = "Open Pi in Checkout",
-		category = "Project",
-		keywords = "agent assistant",
-		run = function(ctx)
-			local path = context.checkout(ctx)
-			local window, err = rex.session.new_window({
-				window_label = "Pi",
-				layout = context.terminal(path, { profile.pi_command or "pi" }, "Pi"),
-			})
-			return assert(window, err)
-		end,
-	})
 end
 
 return M

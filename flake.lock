@@ -176,22 +176,6 @@
         "type": "github"
       }
     },
-    "homebrew-tap-opencode": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1787896630,
-        "narHash": "sha256-mgFl8J+VQdDnC2Yk2GexjIDBxz5rGULmH0MyuNuFhIU=",
-        "owner": "sst",
-        "repo": "homebrew-tap",
-        "rev": "984576582cae44e68ae75c0840bcddb0afa4d05b",
-        "type": "github"
-      },
-      "original": {
-        "owner": "sst",
-        "repo": "homebrew-tap",
-        "type": "github"
-      }
-    },
     "homebrew-tap-steipete": {
       "flake": false,
       "locked": {
@@ -253,7 +237,6 @@
         "homebrew-bundle": "homebrew-bundle",
         "homebrew-cask": "homebrew-cask",
         "homebrew-core": "homebrew-core",
-        "homebrew-tap-opencode": "homebrew-tap-opencode",
         "homebrew-tap-steipete": "homebrew-tap-steipete",
         "nix-homebrew": "nix-homebrew",
         "nixpkgs": "nixpkgs",

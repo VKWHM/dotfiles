@@ -11,9 +11,7 @@ in {
     programs/bat.nix
     programs/starship.nix
     programs/btop.nix
-    programs/opencode.nix
     programs/sesh.nix
-    programs/pi.nix
     programs/rex.nix
   ];
   # ZSH
