@@ -230,7 +230,6 @@ install_common_tools() {
   if [[ "$OSTYPE" == darwin* ]]; then
     install_package wezterm || echo "[-] Failed to install wezterm."
     install_package worktrunk || return 1
-    brew tap tru2dagame/fzf-rex https://github.com/tru2dagame/fzf-rex.git && brew install tru2dagame/fzf-rex/fzf-rex || return 1
   else
     install_package tmux || return 1
     if [[ ! -d ~/.tmux/plugins/tpm ]]; then

@@ -35,7 +35,7 @@ A comprehensive, Nix-powered development environment that streamlines system con
 ### **Terminal & Shell Excellence**
 
 - **WezTerm**: Modern terminal emulator with dynamic theming and persistent sessions
-- **Rex on macOS**: Command-key pane navigation, Git worktree sessions, and searchable pane output.
+- **Rex** — Git checkout sessions, native Activity, project tasks, and Pi conversation resume on macOS.
 - **Tmux on Linux**:
   - FZF-powered search (URLs, Base64, file paths, Docker IDs, IPs, etc.)
   - Enhanced buffer management with PCRE regex support
@@ -323,27 +323,60 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 **Note**: This project has evolved from a simple dotfiles collection into a comprehensive, Nix-powered development environment with reproducible configurations, modular architecture, and cross-platform consistency. The architecture prioritizes maintainability, extensibility, and seamless user experience across macOS and Linux platforms.
 
-### Rex on macOS
+### Rex development workspaces
 
-The Darwin Home Manager profile installs the Rex configuration, its pinned Lua plugins,
-and fzf-rex. Rex.app is a prerequisite. Apply the profile with `nix run .#build-switch`.
-For the shell installer, `./install.sh -c` links the configuration and fetches its pinned
-Lua plugins. Reload with `rex config reload` after activation. Linux uses tmux.
+Rex.app is a prerequisite on macOS. The Darwin Home Manager profile supplies
+the configuration, pinned Worktrunk integration, and Pi 1.7.0. Apply it with
+`nix run .#build-switch`. Run `rex config check` and `rex config reload` in a
+Rex pane after applying configuration changes.
 
-| Keys | Action |
+| Shortcut | Action |
 | --- | --- |
-| ⌘D / ⇧⌘D | Split right / down |
-| ⌘←↓↑→ | Focus the adjacent pane |
-| Ctrl-H/J/K/L | Move through Neovim splits and across Rex pane edges |
-| ⌘R, then arrows | Resize repeatedly. Enter or Escape finishes |
-| ⌘T / ⌘1–9 | New tab / go to numbered tab |
-| ⌘K | Switch sessions |
-| ⇧⌘G | Pick a Git worktree and open its session |
-| ⇧⌘L | Find a link or path in pane output to open or copy |
-| ⇧⌘Y | Yank a command, email address, IP, UUID, MAC, number, or Docker ID from pane output |
-| ⇧⌘R | Reload the Rex configuration |
+| ⌥⌘P | Open Project from the configured roots or enter an absolute directory |
+| ⌘P | Go to Anything |
+| ⇧⌘P | Command Palette |
+| ⌥⌘[ / ⌥⌘] | Navigate back / forward |
+| ⌥⌘A | View Activity |
+| ⌥⌘M | Minimize the focused float |
 
-`tp <directory-or-zoxide-query>` opens or reuses a session by its absolute directory.
-For session switches from the CLI, enable Remote Control in Rex Settings → Rex Server.
-The Darwin Pi configuration includes pi-rex-agents. Rex plugin revisions live in
-`terminal/rex/sources.json`. Neovim loads its navigator from the same checkout as Rex.
+Each new checkout session opens Neovim beside a shell. Use **Worktree: switch /
+create…** from a checkout and **Worktree: remove…** when you are ready to remove
+it. Worktrunk displays its hooks and prompts in a float during creation and
+removal. Open an existing session from Go to Anything. The `tp` shell helper
+continues to serve tmux sessions.
+
+**Run Project Task…** starts a named command in the checkout and keeps its
+output available after exit. **Rerun Last Project Task** uses the last command
+from that session since the configuration was loaded. The Darwin profile
+includes **Check Git diff** for this repository and its linked worktrees.
+Use **Open Pi in Checkout** to launch the pinned Pi binary and bring the
+conversation back with Rex Program Resume. In Neovim, `:PiSessions` selects
+the destination before sending context when several interactive Pi sessions
+share a checkout.
+
+In **Settings → Notifications → Program Activity**, keep tab indicators on
+and limit notifications and sounds to **Blocked** and **Error** if you want
+Rex to interrupt you only when action is needed.
+
+The `home.whmConfig.rex` options allow per-host opt-in for these trials.
+
+- `diagnostics` adds Rex Scry and `:RexScry` quickfix. Set `diagnostics = true`
+  on the tasks whose output you want collected. From a shell or editor pane in
+  the checkout, use **Diagnostics…** in Rex or `:RexScry` in Neovim.
+- `floats` adds **Show Git…** and **Show Scratch Shell…**. A minimized float
+  keeps running and can be raised from the same tab and checkout.
+- `nvimResume` enables per-instance editor session restore with Neovim 0.12+.
+- `piWorkers` adds the pinned Pi worker extension. Pilot a named read-only
+  worker in a minimized layer before using managed write worktrees.
+
+On a Linux development host with Rex Server installed, enable the same
+Home Manager module with `home.whmConfig.rex.enable = true` and declare its own
+absolute project roots and task commands. Connect from Rex with its
+`ssh://` endpoint. Project tasks and file operations belong to the server
+that owns the checkout. For a command invoked from a remote terminal, specify
+the task ID when using `rex do whm_task_run task=<id>` without a palette client.
+Use the client's **Forward Port…** action for remote development servers.
+
+For a manual macOS setup, `./install.sh -c` links the baseline configuration
+and fetches the pinned Worktrunk plugin. The Home Manager profile supplies the
+optional packages and per-host settings.

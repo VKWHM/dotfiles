@@ -3,6 +3,7 @@
 return {
 	{
 		"carderne/pi-nvim",
+		commit = "2432a5030bd2bf0826714581dfcb35bb322ead9d",
 		config = function()
 			require("pi-nvim").setup({
 				set_default_keymaps = false,

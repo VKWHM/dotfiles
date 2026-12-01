@@ -188,6 +188,10 @@ _ask_copilot_explain() {
 }
 
 tp() {
+  if [[ -n "$REX_BLOCK" ]]; then
+    printf '%s\n' 'Use Open Project… from the Rex command palette.'
+    return 1
+  fi
   local dir_path=""
   local dir_name="$1"
   if [[ -z "$dir_name" ]]; then
@@ -202,10 +206,6 @@ tp() {
   else
     echo "[-] Directory '$dir_name' not found in zoxide"
     return 1
-  fi
-  if [[ -n "$REX_SESSION" || "$OSTYPE" == darwin* && -z "$TMUX" ]]; then
-    "${REX_BIN_DIR:+$REX_BIN_DIR/}rex" do worktree_go "path=$dir_path"
-    return $?
   fi
   local session_name="$dir_name"
   cd "$dir_path" || return 1

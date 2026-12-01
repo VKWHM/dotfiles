@@ -148,7 +148,7 @@
                 enable = true;
                 link.nvim = true;
                 link.vim = true;
-                link.tmux = true;
+                link.tmux = args.lib.mkDefault true;
                 link.opencode = true;
               };
               utils.theme.appearance =

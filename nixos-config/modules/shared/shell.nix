@@ -14,6 +14,7 @@ in {
     programs/opencode.nix
     programs/sesh.nix
     programs/pi.nix
+    programs/rex.nix
   ];
   # ZSH
   programs.zsh.enable = true;
