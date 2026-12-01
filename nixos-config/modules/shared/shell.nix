@@ -1,4 +1,4 @@
-{pkgs, ...}: let
+{config, pkgs, ...}: let
   gitName = "VKWHM";
   gitEmail = "111775089+VKWHM@users.noreply.github.com";
 in {
@@ -28,6 +28,7 @@ in {
   };
   programs.neovim = {
     enable = true;
+    sideloadInitLua = config.home.whmConfig.link.nvim;
     vimdiffAlias = true;
     withPython3 = true;
     withNodeJs = true;

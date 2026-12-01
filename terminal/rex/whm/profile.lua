@@ -1,7 +1,6 @@
 local profile = {
 	mac_keys = true,
 	roots = { os.getenv("HOME") },
-	tasks = {},
 	hosts = {},
 }
 

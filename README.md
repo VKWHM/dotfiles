@@ -35,7 +35,7 @@ A comprehensive, Nix-powered development environment that streamlines system con
 ### **Terminal & Shell Excellence**
 
 - **WezTerm**: Modern terminal emulator with dynamic theming and persistent sessions
-- **Rex** — Git checkout sessions, native Activity, and project tasks on macOS.
+- **Rex** — Git checkout sessions and native Activity on macOS.
 - **Tmux on Linux**:
   - FZF-powered search (URLs, Base64, file paths, Docker IDs, IPs, etc.)
   - Enhanced buffer management with PCRE regex support
@@ -343,30 +343,21 @@ it. Worktrunk displays its hooks and prompts in a float during creation and
 removal. Open an existing session from Go to Anything. The `tp` shell helper
 continues to serve tmux sessions.
 
-**Run Project Task…** starts a named command in the checkout and keeps its
-output available after exit. **Rerun Last Project Task** uses the last command
-from that session since the configuration was loaded. The Darwin profile
-includes **Check Git diff** for this repository and its linked worktrees.
-
 In **Settings → Notifications → Program Activity**, keep tab indicators on
 and limit notifications and sounds to **Blocked** and **Error** if you want
 Rex to interrupt you only when action is needed.
 
-The `home.whmConfig.rex` options allow per-host opt-in for these trials.
+The Darwin profile enables these features. Other hosts can opt in through
+`home.whmConfig.rex`.
 
-- `diagnostics` adds Rex Scry and `:RexScry` quickfix. Set `diagnostics = true`
-  on the tasks whose output you want collected. From a shell or editor pane in
-  the checkout, use **Diagnostics…** in Rex or `:RexScry` in Neovim.
 - `floats` adds **Show Git…** and **Show Scratch Shell…**. A minimized float
   keeps running and can be raised from the same tab and checkout.
 - `nvimResume` enables per-instance editor session restore with Neovim 0.12+.
 
 On a Linux development host with Rex Server installed, enable the same
 Home Manager module with `home.whmConfig.rex.enable = true` and declare its own
-absolute project roots and task commands. Connect from Rex with its
-`ssh://` endpoint. Project tasks and file operations belong to the server
-that owns the checkout. For a command invoked from a remote terminal, specify
-the task ID when using `rex do whm_task_run task=<id>` without a palette client.
+absolute project roots. Connect from Rex with its `ssh://` endpoint. File
+operations belong to the server that owns the checkout.
 Use the client's **Forward Port…** action for remote development servers.
 
 For a manual macOS setup, `./install.sh -c` links the baseline configuration

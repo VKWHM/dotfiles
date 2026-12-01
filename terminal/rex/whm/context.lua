@@ -18,15 +18,6 @@ function M.git_root(path)
 	end
 end
 
-function M.common_checkout(path)
-	local result = rex.exec({
-		"git", "rev-parse", "--path-format=absolute", "--git-common-dir",
-	}, { cwd = path, timeout = 2 })
-	if result and result.ok then
-		return result.stdout:match("^(.*)/%.git\n$")
-	end
-end
-
 function M.checkout(ctx)
 	M.local_host(ctx)
 	assert(ctx.block_id, "Focus a terminal in the checkout")
@@ -37,12 +28,12 @@ function M.checkout(ctx)
 	return M.git_root(cwd) or M.absolute(cwd)
 end
 
-function M.terminal(cwd, command, label, exit, shell)
+function M.terminal(cwd, command, label)
 	return {
 		block = {
 			flavor = "com.superlogical.terminal.shell",
 			label = label,
-			options = { cwd = cwd, command = command, exit = exit, shell = shell },
+			options = { cwd = cwd, command = command },
 		},
 	}
 end

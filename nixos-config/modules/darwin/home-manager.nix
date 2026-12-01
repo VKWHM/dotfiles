@@ -8,6 +8,7 @@
 }: let
   user = "vkwhm";
   fontsFiles = import ../shared/fonts.nix pkgs;
+  masAppIds = lib.concatMapStringsSep " " toString (lib.attrValues config.homebrew.masApps);
 in {
   system.primaryUser = user;
   # It me
@@ -25,6 +26,11 @@ in {
     onActivation = {
       # cleanup = "uninstall";
       autoUpdate = false;
+      extraEnv = {
+        HOMEBREW_BUNDLE_MAS_SKIP = masAppIds;
+        NONINTERACTIVE = "1";
+        SUDO_ASKPASS = "/usr/bin/false";
+      };
     };
 
     # These app IDs are from using the mas CLI app
@@ -49,6 +55,25 @@ in {
       "telegram" = 747648890;
     };
   };
+
+  system.activationScripts.homebrew.text = lib.mkBefore (lib.optionalString (config.homebrew.enable && masAppIds != "") ''
+    # Keep App Store installs in the existing privileged activation.
+    mas_user_uid="$(id -u ${lib.escapeShellArg user})"
+    mas_user_gid="$(id -g ${lib.escapeShellArg user})"
+    run_mas() {
+      launchctl asuser "$mas_user_uid" env \
+        SUDO_USER=${lib.escapeShellArg user} SUDO_UID="$mas_user_uid" SUDO_GID="$mas_user_gid" \
+        ${lib.getExe pkgs.mas} "$@"
+    }
+
+    installed_mas_apps="$(run_mas list)"
+    for app_id in ${masAppIds}; do
+      if ! grep -Eq "^[[:space:]]*''${app_id}[[:space:]]" <<< "$installed_mas_apps"; then
+        run_mas install "$app_id" || run_mas get "$app_id"
+      fi
+    done
+    unset -f run_mas
+  '');
 
   # Enable home-manager
   home-manager = {
@@ -81,6 +106,11 @@ in {
         link.nvim = true;
         link.vim = true;
         link.wezterm = false;
+        rex = {
+          enable = true;
+          floats = true;
+          nvimResume = true;
+        };
       };
       utils.theme.appearance = "auto";
       # programs = {} // import ../shared/home-manager.nix { inherit config pkgs lib; };
