@@ -46,7 +46,7 @@ in {
       default = [];
       description = "Named Rex servers and their endpoints.";
     };
-    floats = lib.mkEnableOption "reusable Git and scratch floats";
+    floats = lib.mkEnableOption "the floating utility launcher";
     nvimResume = lib.mkEnableOption "Neovim Program Resume in Rex";
   };
 

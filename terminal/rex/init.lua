@@ -15,6 +15,9 @@ require("plugins.rex-fingers.lua.rex-fingers").setup({
 })
 if profile.floats then
 	require("whm.floats").setup()
+	if profile.mac_keys then
+		rex.bind("alt+cmd+u", "whm_utility_open")
+	end
 end
 
 if profile.mac_keys then

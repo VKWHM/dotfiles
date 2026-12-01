@@ -18,14 +18,14 @@ function M.git_root(path)
 	end
 end
 
-function M.checkout(ctx)
+function M.cwd(ctx)
 	M.local_host(ctx)
-	assert(ctx.block_id, "Focus a terminal in the checkout")
+	assert(ctx.block_id, "Focus a terminal")
 	local process, err = rex.block.call("com.superlogical.terminal", "process", { block_id = ctx.block_id })
 	assert(process, err)
 	local cwd = (process.foreground or {}).cwd or (process.child or {}).cwd
 	assert(cwd and cwd ~= "", "The focused terminal did not report a directory")
-	return M.git_root(cwd) or M.absolute(cwd)
+	return cwd
 end
 
 function M.terminal(cwd, command, label)

@@ -1,6 +1,47 @@
 local context = require("whm.context")
 local M = {}
 
+local utilities = {
+	{ id = "scratch", title = "Scratch Shell", subtitle = "Temporary commands", icon = "terminal", label = "Scratch" },
+	{ id = "lazygit", title = "Lazygit", subtitle = "Git operations", icon = "branch", label = "Git", executable = "lazygit" },
+	{ id = "yazi", title = "Yazi", subtitle = "File management", icon = "folder", executable = "yazi" },
+	{ id = "btop", title = "Btop", subtitle = "Resource monitoring", icon = "server", executable = "btop" },
+	{ id = "lazydocker", title = "Lazydocker", subtitle = "Container management", icon = "package", executable = "lazydocker" },
+	{ id = "man", title = "Manual Pages", subtitle = "Command documentation", icon = "document", executable = "man" },
+	{ id = "calculator", title = "Calculator", subtitle = "Quick calculations", icon = "code", executable = "bc" },
+	{ id = "database", title = "Database Client", subtitle = "Interactive SQLite queries", icon = "database", executable = "sqlite3" },
+}
+
+local by_id = {}
+for _, utility in ipairs(utilities) do
+	by_id[utility.id] = utility
+end
+
+local function executables(entries, cwd)
+	local names = {}
+	for _, utility in ipairs(entries) do
+		names[#names + 1] = utility.executable
+	end
+	if #names == 0 then return {} end
+
+	-- Rex starts commands with the login shell's environment.
+	local probe = [[/bin/sh -c '
+		for name do
+			path=$(command -v "$name") || continue
+			if [ -f "$path" ] && [ -x "$path" ]; then printf "%s\n" "$name"; fi
+		done
+	' sh ]] .. table.concat(names, " ")
+	local shell = os.getenv("SHELL") or "/bin/sh"
+	local result, err = rex.exec({ shell, "-lc", probe }, { cwd = cwd, timeout = 3 })
+	assert(result and result.ok, err or "Could not check utilities on the login shell's PATH")
+
+	local available = {}
+	for name in result.stdout:gmatch("[^\n]+") do
+		available[name] = true
+	end
+	return available
+end
+
 local function set_state(layer_id, minimize)
 	local result, err = rex.session.set_layer_state({
 		layer_id = layer_id,
@@ -10,61 +51,127 @@ local function set_state(layer_id, minimize)
 	return assert(result, err)
 end
 
-local function toggle(ctx, title, command)
-	context.local_host(ctx)
+local function focused_pane(ctx)
 	local view, err = rex.session.view({})
 	assert(view, err)
-
-	local origin
-	local prefix = title .. " · "
 	for _, window in ipairs(view.windows or {}) do
 		for _, layer in ipairs(window.layers or {}) do
 			for _, block in ipairs(layer.blocks or {}) do
 				if block.block_id == ctx.block_id then
-					if layer.kind == "floating" and (block.label or ""):sub(1, #prefix) == prefix then
-						return set_state(layer.layer_id, true)
-					end
-					origin = window
+					return window, layer, block
 				end
 			end
 		end
 	end
-	assert(origin, "Focus a terminal in the checkout")
+	error("Focus a terminal", 0)
+end
 
-	local path = context.checkout(ctx)
-	local hash, hash_err = rex.exec({ "git", "hash-object", "--stdin" }, { stdin = path, timeout = 2 })
-	assert(hash and hash.ok, hash_err or "Cannot identify the checkout")
-	local label = prefix .. hash.stdout:sub(1, 12)
-	for _, layer in ipairs(origin.layers or {}) do
-		local block = (layer.blocks or {})[1]
-		if layer.kind == "floating" and block and block.label == label then
-			return set_state(layer.layer_id, false)
+local function open(ctx, utility, cwd, page, checkout)
+	local window, focused_layer, focused_block = focused_pane(ctx)
+	local label = utility.label or utility.title
+
+	if not page then
+		local prefix = label .. " · "
+		if focused_layer.kind == "floating" and (focused_block.label or ""):sub(1, #prefix) == prefix then
+			return set_state(focused_layer.layer_id, true)
 		end
+
+		cwd = cwd or context.cwd(ctx)
+		cwd = (checkout and context.git_root(cwd)) or context.absolute(cwd)
+		local hash, err = rex.exec({ "git", "hash-object", "--stdin" }, { stdin = cwd, timeout = 2 })
+		assert(hash and hash.ok, err or "Cannot identify the working directory")
+		label = prefix .. hash.stdout:sub(1, 12)
+		for _, layer in ipairs(window.layers or {}) do
+			if layer.kind == "floating" then
+				for _, block in ipairs(layer.blocks or {}) do
+					if block.label == label then
+						return set_state(layer.layer_id, false)
+					end
+				end
+			end
+		end
+	else
+		label = "Man · " .. page
 	end
 
-	local result, create_err = rex.session.new_layer({
-		window_id = origin.window_id,
+	local executable = utility.executable
+	assert(not executable or executables({ utility }, cwd)[executable],
+		(executable or "") .. " is missing from the Rex server's login shell PATH")
+	local command = executable and { executable, page } or nil
+	local result, err = rex.session.new_layer({
+		window_id = window.window_id,
 		bounds = { 0.12, 0.1, 0.76, 0.8 },
 		focus = true,
-		layout = context.terminal(path, command, label),
+		layout = context.terminal(cwd, command, label),
 	})
-	return assert(result, create_err)
+	return assert(result, err)
+end
+
+local opening = {}
+
+local function launch(ctx, utility, cwd, page, checkout)
+	context.local_host(ctx)
+	local session = assert(ctx.session_id, "Select a Rex session")
+	assert(not opening[session], "A utility is already opening in this session")
+	opening[session] = true
+	local ok, result = pcall(open, ctx, utility, cwd, page, checkout)
+	opening[session] = nil
+	if not ok then error(result, 0) end
+	return result
+end
+
+local function pick_utility(cwd)
+	local available = executables(utilities, cwd)
+	local items = {}
+	for _, utility in ipairs(utilities) do
+		local executable = utility.executable
+		items[#items + 1] = {
+			id = utility.id,
+			title = utility.title,
+			subtitle = utility.subtitle,
+			icon = utility.icon,
+			detail = executable and not available[executable] and executable .. " missing" or nil,
+		}
+	end
+	return rex.ui.pick({ title = "Open Utility", placeholder = "Filter utilities", items = items })
 end
 
 function M.setup()
+	rex.action({
+		name = "whm_utility_open",
+		title = "Open Utility…",
+		category = "Project",
+		keywords = "float shell lazygit yazi btop lazydocker man calculator sqlite",
+		args = { utility = "string?", page = "string?" },
+		run = function(ctx, args)
+			local cwd = context.cwd(ctx)
+			local choice = args.utility or pick_utility(cwd)
+			if not choice then return end
+			local utility = assert(by_id[choice], "Unknown utility " .. choice)
+			local page
+			if choice == "man" then
+				page = args.page or rex.ui.input({ title = "Manual Pages", placeholder = "Page name, e.g. git" })
+				if not page then return end
+				page = page:match("^%s*(.-)%s*$")
+				if page == "" then return end
+				assert(not page:find("%c") and page:sub(1, 1) ~= "-", "Enter a manual page name")
+			end
+			return launch(ctx, utility, cwd, page)
+		end,
+	})
 	rex.action({
 		name = "whm_git_show",
 		title = "Show Git…",
 		category = "Project",
 		keywords = "lazygit review diff float",
-		run = function(ctx) return toggle(ctx, "Git", { "lazygit" }) end,
+		run = function(ctx) return launch(ctx, by_id.lazygit, nil, nil, true) end,
 	})
 	rex.action({
 		name = "whm_scratch_show",
 		title = "Show Scratch Shell…",
 		category = "Project",
 		keywords = "shell scratch float",
-		run = function(ctx) return toggle(ctx, "Scratch", nil) end,
+		run = function(ctx) return launch(ctx, by_id.scratch, nil, nil, true) end,
 	})
 end
 

@@ -336,6 +336,7 @@ Rex pane after applying configuration changes.
 | ⌥⌘[ / ⌥⌘] | Navigate back / forward |
 | ⌥⌘A | View Activity |
 | ⌥⌘M | Minimize the focused float |
+| ⌥⌘U | Open Utility |
 | ⌥F | Show smart hints in the focused terminal |
 
 Type a hint to copy its value, hold Shift to paste it into the pane, or hold
@@ -358,9 +359,18 @@ Rex to interrupt you only when action is needed.
 The Darwin profile enables these features. Other hosts can opt in through
 `home.whmConfig.rex`.
 
-- `floats` adds **Show Git…** and **Show Scratch Shell…**. A minimized float
-  keeps running and can be raised from the same tab and checkout.
+- `floats` adds **Open Utility…** to the command palette. It opens Scratch
+  Shell, Lazygit, Yazi, Btop, Lazydocker, Manual Pages, Calculator (`bc`), and
+  Database Client (`sqlite3`) in floating panes. The picker marks executables
+  missing from the Rex server's login shell PATH.
 - `nvimResume` enables per-instance editor session restore with Neovim 0.12+.
+
+Utilities open in the focused terminal's working directory. Selecting the
+same utility again from the same tab and directory raises its existing float.
+Selecting it from inside its own float minimizes it. Manual Pages asks for a
+page each time. SQLite starts in memory and accepts `.open filename.db` to
+work with a local database. **Show Git…** and **Show Scratch Shell…** still
+open at the checkout root when you're in a Git checkout.
 
 On a Linux development host with Rex Server installed, enable the same
 Home Manager module with `home.whmConfig.rex.enable = true` and declare its own

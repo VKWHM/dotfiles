@@ -1,6 +1,7 @@
 local config_home = os.getenv("XDG_CONFIG_HOME") or (os.getenv("HOME") .. "/.config")
 local profile = {
 	mac_keys = true,
+	floats = true,
 	roots = { os.getenv("HOME") },
 	hosts = {},
 	hints_binary = config_home .. "/rex/plugins/rex-fingers/bin/rex-fingers",
