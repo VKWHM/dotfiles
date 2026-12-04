@@ -342,7 +342,7 @@ Rex pane after applying configuration changes.
 Type a hint to copy its value, hold Shift to paste it into the pane, or hold
 Control to open a URL or local path. Escape closes the picker. Hints include
 paths, URLs, email and IP addresses, UUIDs, short Docker IDs, Docker digests,
-MAC addresses, and commands after the Powerlevel10k or Starship prompt symbol.
+and MAC addresses.
 Hints use the live screen. Output that scrolls off while hints are active can
 retain its hint letters in scrollback.
 
@@ -351,6 +351,20 @@ create…** from a checkout and **Worktree: remove…** when you are ready to re
 it. Worktrunk displays its hooks and prompts in a float during creation and
 removal. Open an existing session from Go to Anything. The `tp` shell helper
 continues to serve tmux sessions.
+
+**Open Project…**, **Open Utility…**, and the **Terminal History** actions
+share a floating picker that uses most of the Rex window. The preview sits
+beside the list on wide windows and below it on narrow windows. Projects
+preview Git status, utilities show their executable and working directory,
+and history actions show command output or recent pane text.
+
+Type to filter, use the arrow keys to move, and press Enter to select or Esc
+to close. Tab marks rows in multi-select pickers. Ctrl+/ toggles the preview,
+and Ctrl+D or Ctrl+U scroll it. Project session switching from the float uses
+Rex's **Settings → Rex Server → Remote Control** setting. Set
+`home.whmConfig.rex.nativePickers = true` to use the command palette layout
+for these pickers. The command palette also serves as the fallback if fzf is
+unavailable.
 
 In **Settings → Notifications → Program Activity**, keep tab indicators on
 and limit notifications and sounds to **Blocked** and **Error** if you want
@@ -371,6 +385,30 @@ Selecting it from inside its own float minimizes it. Manual Pages asks for a
 page each time. SQLite starts in memory and accepts `.open filename.db` to
 work with a local database. **Show Git…** and **Show Scratch Shell…** still
 open at the checkout root when you're in a Git checkout.
+
+#### Command history and output
+
+Open a new Zsh pane after applying and reloading the configuration. The
+**Terminal History** actions appear in Rex's command palette.
+
+| Action | Behavior |
+| --- | --- |
+| **Copy Command…** | Copy a completed command from the focused pane. |
+| **Edit Command…** | Insert the command at the current Zsh cursor for editing. Press Enter yourself to run it. |
+| **Copy Output…** | Copy the displayed output of one command. |
+| **Export Output…** | Save one command's output as text or HTML to a file on the Rex server. The destination must be a new file. |
+| **Send to Another Pane…** | Insert the chosen command or its output at an idle Zsh prompt in another pane of the session. |
+| **Search Output Across Panes…** | Select terminals, enter the search text in the same float, then choose a match to copy its line. |
+
+The shell records command text and output boundaries in pane scrollback.
+Recall covers commands run after the integration loads. Leading-space
+commands are skipped when Zsh has `HIST_IGNORE_SPACE` enabled. Command pickers
+and cross-pane search read up to the last 1 MiB of each capture. Command text
+and editor insertion support up to 16 KiB. Copy uses the clipboard on the Rex
+server's desktop.
+
+Use Rex's native **⌘↑** and **⌘↓** to jump between prompts, **⇧⌘C** for copy
+mode, and `rex capture --format=html` to export an entire terminal.
 
 On a Linux development host with Rex Server installed, enable the same
 Home Manager module with `home.whmConfig.rex.enable = true` and declare its own

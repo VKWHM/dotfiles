@@ -1,6 +1,8 @@
 local profile = require("whm.profile")
+require("whm.picker").setup(profile)
 require("whm.workspace").setup(profile)
 require("whm.resume").setup(profile)
+require("whm.history").setup(profile)
 require("plugins.rex-fingers.lua.rex-fingers").setup({
 	binary = profile.hints_binary,
 	window_key = false,
@@ -10,7 +12,6 @@ require("plugins.rex-fingers.lua.rex-fingers").setup({
 		[[\b(?i:[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12})\b]],
 		[[\b[0-9a-f]{12}(?:[0-9a-f]{52})?\b]],
 		[[\bsha256:[0-9a-fA-F]{64}\b]],
-		[[(?:^|[ \t])[❯][ \t]+(?<match>[^ \t].*)$]],
 	},
 })
 if profile.floats then

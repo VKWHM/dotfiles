@@ -1,4 +1,5 @@
 local context = require("whm.context")
+local picker = require("whm.picker")
 local M = {}
 
 local utilities = {
@@ -120,7 +121,7 @@ local function launch(ctx, utility, cwd, page, checkout)
 	return result
 end
 
-local function pick_utility(cwd)
+local function utility_items(cwd)
 	local available = executables(utilities, cwd)
 	local items = {}
 	for _, utility in ipairs(utilities) do
@@ -131,9 +132,11 @@ local function pick_utility(cwd)
 			subtitle = utility.subtitle,
 			icon = utility.icon,
 			detail = executable and not available[executable] and executable .. " missing" or nil,
+			preview = "Working directory\n" .. cwd
+				.. (executable and "\n\nExecutable\n" .. executable or "\n\nStarts an interactive shell."),
 		}
 	end
-	return rex.ui.pick({ title = "Open Utility", placeholder = "Filter utilities", items = items })
+	return items
 end
 
 function M.setup()
@@ -145,18 +148,20 @@ function M.setup()
 		args = { utility = "string?", page = "string?" },
 		run = function(ctx, args)
 			local cwd = context.cwd(ctx)
-			local choice = args.utility or pick_utility(cwd)
-			if not choice then return end
-			local utility = assert(by_id[choice], "Unknown utility " .. choice)
-			local page
-			if choice == "man" then
-				page = args.page or rex.ui.input({ title = "Manual Pages", placeholder = "Page name, e.g. git" })
-				if not page then return end
-				page = page:match("^%s*(.-)%s*$")
-				if page == "" then return end
-				assert(not page:find("%c") and page:sub(1, 1) ~= "-", "Enter a manual page name")
+			local function open(choice, origin)
+				local utility = assert(by_id[choice], "Unknown utility " .. choice)
+				local page
+				if choice == "man" then
+					page = args.page or rex.ui.input({ title = "Manual Pages", placeholder = "Page name, e.g. git" })
+					if not page then return end
+					page = page:match("^%s*(.-)%s*$")
+					if page == "" then return end
+					assert(not page:find("%c") and page:sub(1, 1) ~= "-", "Enter a manual page name")
+				end
+				return launch(origin, utility, cwd, page)
 			end
-			return launch(ctx, utility, cwd, page)
+			if args.utility then return open(args.utility, ctx) end
+			return picker.show(ctx, { title = "Open Utility", placeholder = "Filter utilities", items = utility_items(cwd) }, open)
 		end,
 	})
 	rex.action({

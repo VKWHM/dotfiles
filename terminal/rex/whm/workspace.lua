@@ -1,8 +1,9 @@
 local context = require("whm.context")
+local picker = require("whm.picker")
 local M = {}
 
-local function project_picker(roots)
-	local items = { { id = "path", title = "Enter an absolute path…" } }
+local function projects(roots)
+	local items = { { id = "path", title = "Enter an absolute path…", preview = "Open a directory outside the configured project roots." } }
 	local seen = {}
 
 	for _, root in ipairs(roots) do
@@ -10,9 +11,9 @@ local function project_picker(roots)
 			"find", root, "-mindepth", "2", "-maxdepth", "2", "-name", ".git", "-print0",
 		}, { timeout = 2 })
 		for path in (result and result.stdout or ""):gmatch("([^%z]+)/%.git%z") do
-			if not path:find("%c") and not seen[path] and #items < 100 then
+			if not path:find("%c") and not seen[path] then
 				seen[path] = true
-				items[#items + 1] = { id = path, title = path:match("[^/]+$"), subtitle = path }
+				items[#items + 1] = { id = path, title = path:match("[^/]+$"), subtitle = path, preview_dir = path }
 			end
 		end
 	end
@@ -21,11 +22,7 @@ local function project_picker(roots)
 		return a.id == "path" or a.id < b.id
 	end)
 
-	local choice = rex.ui.pick({ title = "Open Project", items = items })
-	if choice == "path" then
-		return rex.ui.input({ title = "Open directory", placeholder = "/absolute/path" })
-	end
-	return choice
+	return items
 end
 
 function M.setup(profile)
@@ -51,10 +48,16 @@ function M.setup(profile)
 		args = { path = "string?" },
 		run = function(ctx, args)
 			context.local_host(ctx)
-			local path = args.path or project_picker(profile.roots)
-			if not path or path == "" then return end
-			path = context.absolute(path)
-			return worktrees.go(ctx, context.git_root(path) or path)
+			local function open(path, origin)
+				if path == "path" then
+					path = rex.ui.input({ title = "Open directory", placeholder = "/absolute/path" })
+				end
+				if not path or path == "" then return end
+				path = context.absolute(path)
+				return worktrees.go(origin, context.git_root(path) or path)
+			end
+			if args.path then return open(args.path, ctx) end
+			return picker.show(ctx, { title = "Open Project", placeholder = "Filter projects", items = projects(profile.roots) }, open)
 		end,
 	})
 end

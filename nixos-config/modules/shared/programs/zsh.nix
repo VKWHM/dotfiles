@@ -88,6 +88,9 @@ in {
             source ~/.zshrc
           fi
         '')
+        (mkIf config.home.whmConfig.rex.enable (mkOrder 2200 ''
+          source "${absPath "terminal/rex/whm/command_history.zsh"}"
+        ''))
       ];
       history = {
         size = 100000;

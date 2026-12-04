@@ -27,6 +27,11 @@
   profile = {
     mac_keys = pkgs.stdenv.hostPlatform.isDarwin;
     hints_binary = "${configDir}/plugins/rex-fingers/bin/rex-fingers";
+    command_output = "${configDir}/whm/command_output.py";
+    python = "${pkgs.python3}/bin/python3";
+    picker_script = "${configDir}/whm/picker.py";
+    picker_fzf = "${pkgs.fzf}/bin/fzf";
+    picker_native = cfg.nativePickers;
     inherit (cfg) roots hosts floats;
     nvim_session_dir =
       if cfg.nvimResume
@@ -47,6 +52,7 @@ in {
       description = "Named Rex servers and their endpoints.";
     };
     floats = lib.mkEnableOption "the floating utility launcher";
+    nativePickers = lib.mkEnableOption "the Rex command palette for repository pickers";
     nvimResume = lib.mkEnableOption "Neovim Program Resume in Rex";
   };
 

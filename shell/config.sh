@@ -84,3 +84,4 @@ _fzf_compgen_dir() {
 
 # Import aliases
 source "$WHMSHELLCONFIG/aliases.sh"
+source "$WHMCONFIG/terminal/rex/whm/command_history.zsh"
