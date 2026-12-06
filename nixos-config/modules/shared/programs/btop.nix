@@ -16,7 +16,7 @@ in {
       source = catppuccin-btop + /themes;
       recursive = true;
     };
-    utils.theme.autoconfig = {
+    utils.theme.autoconfig = lib.mkIf (config.utils.theme.appearance != "ssh") {
       dark = ''
         if [[ -n "$HOME" && -f "$HOME/.config/btop/btop.conf" ]]; then
           ${pkgs.gnused}/bin/sed -Ei''' "/^color_theme/s|\".+\"|\"$HOME/.config/btop/themes/catppuccin_mocha.theme\"|" ~/.config/btop/btop.conf

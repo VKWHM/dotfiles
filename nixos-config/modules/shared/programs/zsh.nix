@@ -82,9 +82,11 @@ in {
         (mkOrder 2100 ''
           # source user configuration
           if [[ -f ~/.zshrc ]]; then
-            if grep -q "Home Manager generated lines" ~/.zshrc; then
-              sed -i'.home-manager-backup' "/Home Manager generated lines/,+8d" ~/.zshrc
-            fi
+            ${lib.optionalString (config.utils.theme.appearance != "ssh") ''
+              if grep -q "Home Manager generated lines" ~/.zshrc; then
+                sed -i'.home-manager-backup' "/Home Manager generated lines/,+8d" ~/.zshrc
+              fi
+            ''}
             source ~/.zshrc
           fi
         '')

@@ -36,7 +36,7 @@ in {
         command = defaultCmd;
         options = ["--preview='${fileOrDir}'"];
       };
-      colors = mkIf (config.utils.theme.appearance != "auto") {
+      colors = mkIf (!(lib.elem config.utils.theme.appearance ["auto" "ssh"])) {
         "bg+" = colorPalette.surface0;
         bg = colorPalette.base;
         spinner = colorPalette.rosewater;

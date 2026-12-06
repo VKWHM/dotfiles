@@ -10,7 +10,7 @@ in {
   config = {
     programs.starship = {
       enable = true;
-      settings = lib.mkIf (appearance != "auto") (builtins.fromTOML (
+      settings = lib.mkIf (!(lib.elem appearance ["auto" "ssh"])) (builtins.fromTOML (
         builtins.unsafeDiscardStringContext (
           builtins.readFile "${rootDir}/shell/starship_${
             if appearance == "light"

@@ -150,6 +150,23 @@ home-manager switch --flake .#x86_64-linux-desktop    # x86_64 with GUI
 home-manager switch --flake .#aarch64-linux-desktop   # ARM64 with GUI
 ```
 
+### Embed WHM in a headless NixOS host
+
+Import Home Manager and `whm.nixosModules.whm-shell` in your NixOS
+configuration, then point WHM at an existing user:
+
+```nix
+programs.whm-shell = {
+  enable = true;
+  user = "vkwhm";
+};
+```
+
+Home Manager links the pinned source at `~/.whm_shell` and imports WHM's
+shared terminal and development modules. SSH clients may send
+`WHM_APPEARANCE=Light` or `WHM_APPEARANCE=Dark`. Neovim installs its plugins
+on first use and keeps its mutable LazyVim settings in the user's home.
+
 **For Generic Linux (without Home Manager):**
 
 ```bash

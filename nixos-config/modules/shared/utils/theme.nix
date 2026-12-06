@@ -16,7 +16,7 @@ in {
         default = "dark";
         description = ''
           The appearance theme for the system.
-          It can be "dark", "light" or "auto".
+          It can be "dark", "light", "auto" or "ssh".
           Default is "dark".
         '';
       };
@@ -48,7 +48,18 @@ in {
         if appearance == "dark"
         then "Catppuccin Mocha"
         else "Catppuccin Latte";
+      sshAppearance = ''
+        if [[ $WHM_APPEARANCE == Light ]]; then
+          export WHM_APPEARANCE=Light
+          ${cfg.autoconfig.light}
+        else
+          export WHM_APPEARANCE=Dark
+          ${cfg.autoconfig.dark}
+        fi
+      '';
     in {
+      envExtra = mkIf (appearance == "ssh") sshAppearance;
+      profileExtra = mkIf (appearance == "ssh") sshAppearance;
       initContent = mkMerge [
         (mkIf (appearance == "dark") (mkOrder 2048 ''
           export WHM_APPEARANCE="Dark"

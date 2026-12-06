@@ -165,6 +165,8 @@
         extraSpecialArgs = {inherit user inputs;};
       };
   in {
+    nixosModules.whm-shell = import ./nixos-config/modules/nixos/whm-shell.nix;
+
     # devShells = forAllSystems devShell;
     apps = nixpkgs.lib.genAttrs linuxSystems mkLinuxApps // nixpkgs.lib.genAttrs darwinSystems mkDarwinApps;
     homeConfigurations = nixpkgs.lib.genAttrs (linuxSystems ++ ["x86_64-linux-desktop" "aarch64-linux-desktop"]) (

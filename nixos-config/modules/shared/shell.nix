@@ -63,7 +63,7 @@ in {
         tree-sitter
       ])
       ++ (
-        if (builtins.elemAt (builtins.match ".+-(.+)" pkgs.system) 0) == "darwin"
+        if pkgs.stdenv.hostPlatform.isDarwin
         then []
         else [pkgs.julia]
       );
