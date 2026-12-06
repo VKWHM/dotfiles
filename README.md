@@ -328,19 +328,19 @@ the configuration and pinned Worktrunk and rex-fingers integrations. Apply it wi
 `nix run .#build-switch`. Run `rex config check` and `rex config reload` in a
 Rex pane after applying configuration changes.
 
-| Shortcut | Action |
-| --- | --- |
-| ⌥⌘P | Open Project from the configured roots or enter an absolute directory |
-| ⌘P | Go to Anything |
-| ⇧⌘P | Command Palette |
-| ⌥⌘[ / ⌥⌘] | Navigate back / forward |
-| ⌥⌘A | View Activity |
-| ⌥⌘M | Minimize the focused float |
-| ⌥⌘U | Open Utility |
-| ⌥F | Show smart hints in the focused terminal |
+Use **Rex Keybindings…** in the command palette or press **⌘;**, then **?**, to
+search the configured shortcuts. Enable **Show key sequence hints** under
+**Settings → Terminal → Keyboard** to see each leader sequence's next keys.
+App-level shortcuts take precedence over the repository keymap.
 
-Type a hint to copy its value, hold Shift to paste it into the pane, or hold
-Control to open a URL or local path. Escape closes the picker. Hints include
+Use **⌃⌘H/J/K/L** to focus panes, **⇧⌘H/L** to cycle tabs, and **⇧⌘K/J** to
+cycle sessions. Press **⌘;**, then **l**, for layout mode. In that mode,
+**H/J/K/L** focus, **Shift** moves, **Control** resizes, and **Option** splits
+in the same directions. Press **Enter** or **Escape** to exit.
+
+Press **⇧⌘F** for home-row smart hints. Type a hint to copy its value, hold
+Shift to paste it into the pane, or hold Control to open a URL or local path.
+Escape closes the hints. Hints include
 paths, URLs, email and IP addresses, UUIDs, short Docker IDs, Docker digests,
 and MAC addresses.
 Hints use the live screen. Output that scrolls off while hints are active can
@@ -353,18 +353,24 @@ removal. Open an existing session from Go to Anything. The `tp` shell helper
 continues to serve tmux sessions.
 
 **Open Project…**, **Open Utility…**, and the **Terminal History** actions
-share a floating picker that uses most of the Rex window. The preview sits
-beside the list on wide windows and below it on narrow windows. Projects
-preview Git status, utilities show their executable and working directory,
-and history actions show command output or recent pane text.
+share Catppuccin-styled pickers that follow the configured appearance.
+Utilities use a compact layout with the working directory in the footer.
+Projects and pane selection use a larger browser. Command history and output
+use the widest layout. Previews sit beside the list on wide windows and below
+it on narrow windows. Project previews show Git status and recent commits.
 
-Type to filter, use the arrow keys to move, and press Enter to select or Esc
-to close. Tab marks rows in multi-select pickers. Ctrl+/ toggles the preview,
-and Ctrl+D or Ctrl+U scroll it. Project session switching from the float uses
-Rex's **Settings → Rex Server → Remote Control** setting. Set
+Type to filter, move with Ctrl+J/K, Ctrl+N/P or the arrow keys, and press
+Enter to select. In multi-select pickers, Tab and Shift+Tab mark and move,
+and Ctrl+A toggles all selections. Ctrl+R or Ctrl+/ toggles available
+previews, Ctrl+T toggles wrapping, and Ctrl+E/Y, Ctrl+D/U and Ctrl+F/B scroll
+by line, half-page and page, respectively. Esc backs up a step where the
+footer says **Back**. Ctrl+C closes the picker.
+Project session switching from the float uses Rex's
+**Settings → Rex Server → Remote Control** setting. Set
 `home.whmConfig.rex.nativePickers = true` to use the command palette layout
 for these pickers. The command palette also serves as the fallback if fzf is
-unavailable.
+unavailable. Native dialogs use Rex's own navigation keys. Individual Command
+History actions are also available in the command palette.
 
 In **Settings → Notifications → Program Activity**, keep tab indicators on
 and limit notifications and sounds to **Blocked** and **Error** if you want
@@ -393,12 +399,13 @@ Open a new Zsh pane after applying and reloading the configuration. The
 
 | Action | Behavior |
 | --- | --- |
+| **Command History…** | Enter copies the command, Alt+Enter inserts it for editing, and Ctrl+O opens the action menu. In the menu, press y to copy the command, o to copy output, e to edit, x to export, or s to send to a pane. Esc returns to the selected command. |
 | **Copy Command…** | Copy a completed command from the focused pane. |
 | **Edit Command…** | Insert the command at the current Zsh cursor for editing. Press Enter yourself to run it. |
 | **Copy Output…** | Copy the displayed output of one command. |
 | **Export Output…** | Save one command's output as text or HTML to a file on the Rex server. The destination must be a new file. |
 | **Send to Another Pane…** | Insert the chosen command or its output at an idle Zsh prompt in another pane of the session. |
-| **Search Output Across Panes…** | Select terminals, enter the search text in the same float, then choose a match to copy its line. |
+| **Search Output Across Panes…** | Select terminals, search, then choose a match to copy its line. Going back from results keeps the search text and selected panes. |
 
 The shell records command text and output boundaries in pane scrollback.
 Recall covers commands run after the integration loads. Leading-space

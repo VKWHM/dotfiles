@@ -83,9 +83,24 @@ local function pick_command(profile, ctx, action)
 		end
 	end
 	assert(#items > 0, "No matching completed commands in this pane. Open a new Zsh pane and run a command.")
-	return picker.show(ctx, { title = action.title, placeholder = "Filter commands", items = items }, function(selection, origin)
-		return action.apply(origin, records[tonumber(selection)])
-	end)
+	local function choose(origin, cursor)
+		return picker.show(origin, {
+			title = action.title, placeholder = "Filter commands", layout = "inspector",
+			primary = action.primary or action.title:match("^%S+"), alternative = action.alternative and "Actions",
+			secondary = action.edit and "Edit",
+			items = items, cursor = cursor,
+		}, function(selection, selected_origin, _, key)
+			local record = records[tonumber(selection)]
+			if key == "ctrl-o" then
+				return action.alternative(selected_origin, record, function(back_origin)
+					return choose(back_origin, selection)
+				end)
+			end
+			if key == "alt-enter" then return action.edit(selected_origin, record) end
+			return action.apply(selected_origin, record)
+		end)
+	end
+	return choose(ctx)
 end
 
 local function clipboard(profile, text)
@@ -149,7 +164,7 @@ local function terminal_items(ctx, exclude_origin)
 	return items
 end
 
-local function search_selected(profile, ctx, panes, selected, query)
+local function search_selected(profile, ctx, panes, selected, query, back)
 	if #selected == 0 or not query or query == "" then return end
 	assert(#selected <= 16, "Select up to 16 terminals per search")
 	query = query:lower()
@@ -182,41 +197,56 @@ local function search_selected(profile, ctx, panes, selected, query)
 			}
 		end
 	end
-	assert(#items > 0, "No matches in the selected terminal captures")
-	return picker.show(ctx, { title = "Output Matches", placeholder = "Filter matches", items = items }, function(choice)
+	if #items == 0 then return back(ctx, "No matches") end
+	return picker.show(ctx, {
+		title = "Output Matches", placeholder = "Filter matches", layout = "inspector",
+		primary = "Copy", context = "3/3 Results", items = items, back = back,
+	}, function(choice)
 		clipboard(profile, lines[tonumber(choice)])
 	end)
 end
 
 local function search(profile, ctx)
 	context.local_host(ctx)
-	local panes = terminal_items(ctx, false)
-	return picker.show(ctx, {
-		title = "Search Output",
-		placeholder = "Filter terminals",
-		items = panes,
-		multiple = true,
-		prompt = { title = "Search Output", placeholder = "Text to find", confirm = "Search" },
-	}, function(selected, origin, query)
-		return search_selected(profile, origin, panes, selected, query)
-	end)
+	local function pick_panes(origin, marked, value, status)
+		local panes = terminal_items(origin, false)
+		local selected = {}
+		for _, id in ipairs(marked or {}) do selected[id] = true end
+		if marked then
+			for _, pane in ipairs(panes) do pane.selected = selected[pane.id] or false end
+		end
+		return picker.show(origin, {
+			title = "Search Output", placeholder = "Filter terminals", layout = "browser",
+			items = panes, multiple = true, context = "1/3 Panes", resume_prompt = marked ~= nil,
+			prompt = {
+				title = "Search Output", placeholder = "Text to find", confirm = "Search",
+				context = "2/3 Search" .. (status and " · " .. status or ""),
+				value = value, back = true, count_panes = true,
+			},
+		}, function(ids, selected_origin, query)
+			return search_selected(profile, selected_origin, panes, ids, query, function(back_origin, message)
+				return pick_panes(back_origin, ids, query, message)
+			end)
+		end)
+	end
+	return pick_panes(ctx)
 end
 
 function M.setup(profile)
 	local actions = {
-		{ id = "copy_command", title = "Copy Command…", kind = "command", apply = function(_, record)
+		{ id = "copy_command", key = "y", title = "Copy Command…", kind = "command", apply = function(_, record)
 			clipboard(profile, record.command)
 		end },
-		{ id = "edit_command", title = "Edit Command…", kind = "command", apply = function(ctx, record)
+		{ id = "edit_command", key = "e", title = "Edit Command…", kind = "command", apply = function(ctx, record)
 			insert(ctx.block_id, record.command)
 		end },
-		{ id = "copy_output", title = "Copy Output…", kind = "output", apply = function(_, record)
+		{ id = "copy_output", key = "o", title = "Copy Output…", kind = "output", apply = function(_, record)
 			clipboard(profile, record.output)
 		end },
-		{ id = "export_output", title = "Export Output…", kind = "output", apply = function(ctx, record)
-			return picker.show(ctx, { title = "Export Output", items = {
+		{ id = "export_output", key = "x", title = "Export Output…", kind = "output", apply = function(ctx, record)
+			return picker.show(ctx, { title = "Export Output", layout = "compact", preview = "visible", primary = "Continue", items = {
 				{ id = "txt", title = "Plain text", preview = record.output },
-				{ id = "html", title = "HTML", subtitle = "Keep terminal styling", preview = record.output },
+				{ id = "html", title = "HTML", subtitle = "Keep terminal styling", preview = record.html },
 			} }, function(format, origin)
 				local cwd = context.cwd(origin)
 				local path = rex.ui.input({ title = "Save Output", value = cwd:gsub("/$", "") .. "/command-output." .. format })
@@ -226,18 +256,20 @@ function M.setup(profile)
 				end
 			end)
 		end },
-		{ id = "send_output", title = "Send to Another Pane…", apply = function(ctx, record)
+		{ id = "send_output", key = "s", title = "Send to Another Pane…", apply = function(ctx, record)
 			local items = {}
 			if record.output ~= "" then items[#items + 1] = { id = "output", title = "Command Output", preview = record.output } end
 			if record.command then items[#items + 1] = { id = "command", title = "Shell Command", preview = record.command } end
-			return picker.show(ctx, { title = "Text to Send", items = items }, function(choice, origin)
-				return picker.show(origin, { title = "Send Text to Pane", items = terminal_items(origin, true) }, function(target)
+			return picker.show(ctx, { title = "Text to Send", layout = "compact", preview = "visible", items = items }, function(choice, origin)
+				return picker.show(origin, { title = "Send Text to Pane", layout = "browser", primary = "Send", items = terminal_items(origin, true) }, function(target)
 					insert(target, record[choice])
 				end)
 			end)
 		end },
 	}
+	local by_id = {}
 	for _, action in ipairs(actions) do
+		by_id[action.id] = action
 		rex.action({
 			name = "whm_" .. action.id,
 			title = action.title,
@@ -245,6 +277,31 @@ function M.setup(profile)
 			run = function(ctx) return pick_command(profile, ctx, action) end,
 		})
 	end
+	rex.action({
+		name = "whm_command_history",
+		title = "Command History…",
+		category = "Terminal History",
+		run = function(ctx)
+			return pick_command(profile, ctx, {
+				title = "Command History", primary = "Copy Command", kind = "command",
+				apply = by_id.copy_command.apply,
+				edit = by_id.edit_command.apply,
+				alternative = function(origin, record, back)
+					local items, available = {}, {}
+					for _, action in ipairs(actions) do
+						if action.kind ~= "output" or record.output ~= "" then
+							items[#items + 1] = { id = action.id, title = action.title, key = action.key }
+							available[action.id] = action
+						end
+					end
+					return picker.show(origin, {
+						title = "Command Actions", layout = "compact", menu = true,
+						context = preview(record.command), items = items, back = back,
+					}, function(id, selected_origin) return available[id].apply(selected_origin, record) end)
+				end,
+			})
+		end,
+	})
 	rex.action({
 		name = "whm_search_output",
 		title = "Search Output Across Panes…",

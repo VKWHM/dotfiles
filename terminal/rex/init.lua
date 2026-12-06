@@ -1,10 +1,13 @@
 local profile = require("whm.profile")
+local keymap = require("whm.keymap")
 require("whm.picker").setup(profile)
 require("whm.workspace").setup(profile)
 require("whm.resume").setup(profile)
 require("whm.history").setup(profile)
 require("plugins.rex-fingers.lua.rex-fingers").setup({
 	binary = profile.hints_binary,
+	key = keymap.fingers_key(profile),
+	keyboard_layout = "qwerty-homerow",
 	window_key = false,
 	hint_position = "gutter",
 	extra = {
@@ -16,12 +19,6 @@ require("plugins.rex-fingers.lua.rex-fingers").setup({
 })
 if profile.floats then
 	require("whm.floats").setup()
-	if profile.mac_keys then
-		rex.bind("alt+cmd+u", "whm_utility_open")
-	end
 end
 
-if profile.mac_keys then
-	rex.bind("alt+cmd+p", "whm_project_open")
-	rex.bind("alt+cmd+a", "pane.view_activity")
-end
+keymap.setup(profile)

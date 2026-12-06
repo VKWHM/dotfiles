@@ -57,7 +57,10 @@ function M.setup(profile)
 				return worktrees.go(origin, context.git_root(path) or path)
 			end
 			if args.path then return open(args.path, ctx) end
-			return picker.show(ctx, { title = "Open Project", placeholder = "Filter projects", items = projects(profile.roots) }, open)
+			return picker.show(ctx, {
+				title = "Open Project", placeholder = "Search projects…", layout = "browser",
+				primary = "Open", items = projects(profile.roots),
+			}, open)
 		end,
 	})
 end

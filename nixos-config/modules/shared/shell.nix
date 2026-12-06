@@ -133,15 +133,51 @@ in {
     enableGitIntegration = true;
   };
   programs.lazygit = let
-    themeIs = light: dark: "$([[ $WHM_APPEARANCE == 'Light'* ]] && echo ${light} || echo ${dark})";
+    inherit (config.utils.theme) appearance;
+    delta = "${pkgs.delta}/bin/delta --paging=never";
+    fixedTheme =
+      if appearance == "light"
+      then "catppuccin-latte"
+      else "catppuccin-mocha";
+    autoDelta = pkgs.writeShellScript "whm-lazygit-delta" ''
+      ${
+        if pkgs.stdenv.hostPlatform.isDarwin
+        then ''
+          if [ "$(/usr/bin/defaults read -g AppleInterfaceStyle 2>/dev/null)" = Dark ]; then
+            appearance=Dark
+          else
+            appearance=Light
+          fi
+        ''
+        else ''
+          if color_scheme=$(gsettings get org.gnome.desktop.interface color-scheme 2>/dev/null); then
+            case "$color_scheme" in
+              *light*) appearance=Light ;;
+              *) appearance=Dark ;;
+            esac
+          else
+            appearance=$WHM_APPEARANCE
+          fi
+        ''
+      }
+      case "$appearance" in
+        Light*) theme=catppuccin-latte ;;
+        *) theme=catppuccin-mocha ;;
+      esac
+      exec ${delta} --features "$theme"
+    '';
   in {
     enable = true;
     settings = {
       git = {
         diffRenderers = [
           {
+            name = "delta";
             colorArg = "always";
-            command = "${pkgs.delta}/bin/delta --paging=never --features ${themeIs "catppuccin-latte" "catppuccin-mocha"}";
+            command =
+              if appearance == "auto"
+              then "${autoDelta}"
+              else "${delta} --features ${fixedTheme}";
           }
         ];
       };

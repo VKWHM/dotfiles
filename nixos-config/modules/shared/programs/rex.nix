@@ -32,6 +32,8 @@
     picker_script = "${configDir}/whm/picker.py";
     picker_fzf = "${pkgs.fzf}/bin/fzf";
     picker_native = cfg.nativePickers;
+    picker_appearance = config.utils.theme.appearance;
+    picker_palettes = import ../utils/catppuccin.nix;
     inherit (cfg) roots hosts floats;
     nvim_session_dir =
       if cfg.nvimResume
@@ -57,6 +59,13 @@ in {
   };
 
   config = lib.mkIf cfg.enable {
+    assertions = [
+      {
+        assertion = builtins.pathExists (root + "/whm/keymap.lua");
+        message = "Rex requires terminal/rex/whm/keymap.lua in the flake source. Add it to the Git index before building from a checkout.";
+      }
+    ];
+
     home.activation.checkRexLinks = lib.hm.dag.entryBefore ["checkLinkTargets"] ''
       checkRexLink() {
         local path="$1" legacy="$2" source relative revision

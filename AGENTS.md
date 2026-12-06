@@ -47,6 +47,14 @@
 
 ## Development Conventions
 
+### Rex Keyboard Design
+
+- Define permanent shortcuts in `terminal/rex/whm/keymap.lua`. Feature modules register named actions for the command palette. Configure a plugin's trigger through the keymap when the plugin needs it for cancellation.
+- Prefer native Rex actions. Preserve macOS window cycling and ordinary terminal, Neovim, Zsh and FZF input. Use H/J/K/L consistently for left/down/up/right, with home-row chords and up to two modifiers for frequent actions.
+- Use direct chords for frequent actions, Command-Semicolon sequences for occasional actions, and exclusive modes for repeated actions. Use the same verbs across target groups, such as `n` for new and `r` for rename.
+- Make Escape back out of the current interaction. Require explicit confirmation for destructive bulk actions. Keep project-specific shortcuts out of the shared keymap.
+- Generate the shortcut reference from the binding definitions. Check for duplicates, prefix conflicts, plugin bindings, client defaults, app overrides and macOS shortcuts. Use `rex config check`, `rex config reload`, `rex keymap` and `rex -C <client> actions` to verify a deployed change.
+
 ### Architecture Patterns
 - **Nix Modules**: Modularized in `nixos-config/modules`. Feature toggles (e.g., `link.nvim`) are managed via `nixos-config/modules/shared/whmconfig.nix`.
 - **Theme Watchers**:

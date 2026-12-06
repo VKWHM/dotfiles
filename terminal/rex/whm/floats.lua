@@ -131,9 +131,8 @@ local function utility_items(cwd)
 			title = utility.title,
 			subtitle = utility.subtitle,
 			icon = utility.icon,
-			detail = executable and not available[executable] and executable .. " missing" or nil,
-			preview = "Working directory\n" .. cwd
-				.. (executable and "\n\nExecutable\n" .. executable or "\n\nStarts an interactive shell."),
+			disabled = executable and not available[executable] or nil,
+			detail = executable and not available[executable] and "Not installed" or nil,
 		}
 	end
 	return items
@@ -161,7 +160,12 @@ function M.setup()
 				return launch(origin, utility, cwd, page)
 			end
 			if args.utility then return open(args.utility, ctx) end
-			return picker.show(ctx, { title = "Open Utility", placeholder = "Filter utilities", items = utility_items(cwd) }, open)
+			local home = os.getenv("HOME")
+			local directory = home and cwd:sub(1, #home + 1) == home .. "/" and "~" .. cwd:sub(#home + 1) or cwd
+			return picker.show(ctx, {
+				title = "Open Utility", placeholder = "Search utilities…", layout = "compact",
+				context = "  " .. directory, primary = "Open", items = utility_items(cwd), remember = "utility",
+			}, open)
 		end,
 	})
 	rex.action({

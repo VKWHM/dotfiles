@@ -111,6 +111,7 @@ in {
       home.stateVersion = "24.11";
       home.whmConfig = {
         enable = true;
+        link.tmux = true;
         link.nvim = true;
         link.vim = true;
         link.wezterm = false;
