@@ -50,6 +50,11 @@ in {
         nvim = true;
         tmux = true;
       };
+      programs.tmux.extraConfig = lib.mkBefore ''
+        source-file "${root + /terminal/tmux.conf}"
+        bind r source-file "${config.xdg.configHome}/tmux/tmux.conf"
+        set -ag update-environment " WHM_APPEARANCE"
+      '';
       programs.zsh.initContent = lib.mkOrder 2090 ''
         unalias whmupdate
       '';
