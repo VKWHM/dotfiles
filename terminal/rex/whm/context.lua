@@ -18,8 +18,7 @@ function M.git_root(path)
 	end
 end
 
-function M.cwd(ctx)
-	M.local_host(ctx)
+function M.pane_cwd(ctx)
 	assert(ctx.block_id, "Focus a terminal")
 	local process, err = rex.block.call("com.superlogical.terminal", "process", { block_id = ctx.block_id })
 	assert(process, err)
@@ -28,12 +27,17 @@ function M.cwd(ctx)
 	return cwd
 end
 
-function M.terminal(cwd, command, label)
+function M.cwd(ctx)
+	M.local_host(ctx)
+	return M.pane_cwd(ctx)
+end
+
+function M.terminal(cwd, command, label, env)
 	return {
 		block = {
 			flavor = "com.superlogical.terminal.shell",
 			label = label,
-			options = { cwd = cwd, command = command },
+			options = { cwd = cwd, command = command, env = env },
 		},
 	}
 end

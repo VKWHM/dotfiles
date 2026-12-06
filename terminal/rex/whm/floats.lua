@@ -1,5 +1,6 @@
 local context = require("whm.context")
 local picker = require("whm.picker")
+local profile = require("whm.profile")
 local M = {}
 
 local utilities = {
@@ -67,6 +68,35 @@ local function focused_pane(ctx)
 	error("Focus a terminal", 0)
 end
 
+local function remote_directory(ctx, cwd, checkout)
+	if not checkout then return cwd end
+	local directory = cwd
+	while directory do
+		local result, err = rex.block.call("com.superlogical.terminal", "list_dir", {
+			block_id = ctx.block_id, path = directory, prefix = ".git", files = true,
+		})
+		assert(result and result.status == "ok", err or "Cannot inspect directory: " .. directory)
+		for _, entry in ipairs(result.entries or {}) do
+			if entry.name == ".git" then return directory end
+		end
+		if directory == "/" then break end
+		directory = directory:match("^(.+)/[^/]+$") or "/"
+	end
+	return cwd
+end
+
+local function remote_environment(ctx)
+	if not ctx.server then return nil end
+	local appearance = os.getenv("WHM_APPEARANCE")
+	if profile.mac_keys then
+		local result = rex.exec({ "/usr/bin/defaults", "read", "-g", "AppleInterfaceStyle" }, { timeout = 2 })
+		if result and not result.timed_out then appearance = result.ok and result.stdout:match("^Dark") and "Dark" or "Light" end
+	end
+	if appearance == "Light" or appearance == "Dark" then
+		return { WHM_APPEARANCE = appearance }
+	end
+end
+
 local function open(ctx, utility, cwd, page, checkout)
 	local window, focused_layer, focused_block = focused_pane(ctx)
 	local label = utility.label or utility.title
@@ -77,8 +107,12 @@ local function open(ctx, utility, cwd, page, checkout)
 			return set_state(focused_layer.layer_id, true)
 		end
 
-		cwd = cwd or context.cwd(ctx)
-		cwd = (checkout and context.git_root(cwd)) or context.absolute(cwd)
+		cwd = cwd or context.pane_cwd(ctx)
+		if ctx.server then
+			cwd = remote_directory(ctx, cwd, checkout)
+		else
+			cwd = (checkout and context.git_root(cwd)) or context.absolute(cwd)
+		end
 		local hash, err = rex.exec({ "git", "hash-object", "--stdin" }, { stdin = cwd, timeout = 2 })
 		assert(hash and hash.ok, err or "Cannot identify the working directory")
 		label = prefix .. hash.stdout:sub(1, 12)
@@ -96,14 +130,16 @@ local function open(ctx, utility, cwd, page, checkout)
 	end
 
 	local executable = utility.executable
-	assert(not executable or executables({ utility }, cwd)[executable],
-		(executable or "") .. " is missing from the Rex server's login shell PATH")
+	if not ctx.server then
+		assert(not executable or executables({ utility }, cwd)[executable],
+			(executable or "") .. " is missing from the Rex server's login shell PATH")
+	end
 	local command = executable and { executable, page } or nil
 	local result, err = rex.session.new_layer({
 		window_id = window.window_id,
 		bounds = { 0.12, 0.1, 0.76, 0.8 },
 		focus = true,
-		layout = context.terminal(cwd, command, label),
+		layout = context.terminal(cwd, command, label, remote_environment(ctx)),
 	})
 	return assert(result, err)
 end
@@ -111,7 +147,6 @@ end
 local opening = {}
 
 local function launch(ctx, utility, cwd, page, checkout)
-	context.local_host(ctx)
 	local session = assert(ctx.session_id, "Select a Rex session")
 	assert(not opening[session], "A utility is already opening in this session")
 	opening[session] = true
@@ -121,8 +156,8 @@ local function launch(ctx, utility, cwd, page, checkout)
 	return result
 end
 
-local function utility_items(cwd)
-	local available = executables(utilities, cwd)
+local function utility_items(ctx, cwd)
+	local available = not ctx.server and executables(utilities, cwd)
 	local items = {}
 	for _, utility in ipairs(utilities) do
 		local executable = utility.executable
@@ -131,8 +166,8 @@ local function utility_items(cwd)
 			title = utility.title,
 			subtitle = utility.subtitle,
 			icon = utility.icon,
-			disabled = executable and not available[executable] or nil,
-			detail = executable and not available[executable] and "Not installed" or nil,
+			disabled = available and executable and not available[executable] or nil,
+			detail = available and executable and not available[executable] and "Not installed" or nil,
 		}
 	end
 	return items
@@ -146,7 +181,7 @@ function M.setup()
 		keywords = "float shell lazygit yazi btop lazydocker man calculator sqlite",
 		args = { utility = "string?", page = "string?" },
 		run = function(ctx, args)
-			local cwd = context.cwd(ctx)
+			local cwd = context.pane_cwd(ctx)
 			local function open(choice, origin)
 				local utility = assert(by_id[choice], "Unknown utility " .. choice)
 				local page
@@ -164,7 +199,7 @@ function M.setup()
 			local directory = home and cwd:sub(1, #home + 1) == home .. "/" and "~" .. cwd:sub(#home + 1) or cwd
 			return picker.show(ctx, {
 				title = "Open Utility", placeholder = "Search utilities…", layout = "compact",
-				context = "  " .. directory, primary = "Open", items = utility_items(cwd), remember = "utility",
+				context = "  " .. directory, primary = "Open", items = utility_items(ctx, cwd), remember = "utility",
 			}, open)
 		end,
 	})
