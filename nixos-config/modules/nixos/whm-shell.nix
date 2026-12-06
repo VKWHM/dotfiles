@@ -50,6 +50,7 @@ in {
         nvim = true;
         tmux = true;
       };
+      programs.neovim.extraPackages = [pkgs.stdenv.cc];
       programs.tmux.extraConfig = lib.mkBefore ''
         source-file "${root + /terminal/tmux.conf}"
         bind r source-file "${config.xdg.configHome}/tmux/tmux.conf"
