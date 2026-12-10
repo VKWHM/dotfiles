@@ -396,7 +396,7 @@ available in the command palette.
 
 WHM's internal UI is intentionally small: no plugin SDK, standalone framework,
 or new toolchain. The existing Rex Lua actions keep ownership of their data and
-callbacks. Python's standard-library curses renders the advanced pickers in
+callbacks. Rust, Ratatui, Tokio and Nucleo power the advanced pickers in
 ordinary Rex panes, not native macOS widgets. Existing fzf integrations outside
 these pickers are unchanged.
 
@@ -414,8 +414,8 @@ original values to stdout. Escape or Ctrl+C cancels without returning a value
 and optional `title`, `subtitle`, `detail`, `icon`, `disabled`, and `preview`.
 `--preview` displays the preview panel. The UI uses the controlling terminal,
 so command substitution and pipelines remain composable. With the manual
-installer, use `python3 ~/.config/rex/whm/picker.py pick` in place of
-`whm-pick` (or your configured XDG path).
+installer, first run `cargo install --path terminal/rex/whm-ui --locked`
+and ensure Cargo's bin directory is on PATH for Rex (or set `WHM_PICKER_BINARY`).
 
 See [the personal UI guide](terminal/rex/README.md) for adding a picker, a
 custom pane program, and the implementation roadmap.

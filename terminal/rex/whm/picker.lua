@@ -13,17 +13,15 @@ local layouts = {
 local function geometry(ctx, layout, count, whole_pane)
 	local preset = assert(layouts[layout], "Unknown picker layout")
 	local width, height = preset.width, preset.height
-	local columns
 	if whole_pane then
 		local size = rex.block.call("com.superlogical.terminal", "size", { block_id = ctx.block_id })
 		if size and (size.columns or 0) > 0 and (size.rows or 0) > 0 then
 			local rows = layout == "compact" and math.min(count, 10) + 7 or preset.rows
 			width = math.min(0.96, math.max(width, preset.columns / size.columns))
 			height = math.min(0.96, math.max(height, rows / size.rows))
-			columns = math.floor(width * size.columns)
 		end
 	end
-	return { (1 - width) / 2, (1 - height) / 2, width, height }, columns
+	return { (1 - width) / 2, (1 - height) / 2, width, height }
 end
 
 function M.is_picker(block)
@@ -31,7 +29,7 @@ function M.is_picker(block)
 end
 
 local function run(profile, operation, input)
-	local result = rex.exec({ profile.python, profile.picker_script, operation }, { stdin = input, timeout = 4 })
+	local result = rex.exec({ profile.picker_binary, operation }, { stdin = input, timeout = 4 })
 	return result and result.ok and result.stdout or nil
 end
 
@@ -113,8 +111,7 @@ function M.show(ctx, options, accept)
 		client = (ctx.origin == "key" or ctx.origin == "palette") and ctx.client_id or nil,
 		server = endpoint,
 	}
-	local bounds, columns = geometry(ctx, request.layout, #options.items, whole_pane)
-	request.columns = columns
+	local bounds = geometry(ctx, request.layout, #options.items, whole_pane)
 	local raw = run(profile, "stage", assert(rex.json.encode(request)))
 	local staged = raw and rex.json.decode(raw)
 	if not staged then
@@ -128,7 +125,7 @@ function M.show(ctx, options, accept)
 		window_id = window_id,
 		bounds = bounds,
 		title = label_prefix .. options.title,
-		command = { profile.python, profile.picker_script, "show", slot.path },
+		command = { profile.picker_binary, "show", slot.path },
 	})
 	if not layer then
 		pending[ctx.session_id] = nil

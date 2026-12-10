@@ -7,7 +7,7 @@ local profile = {
 	hints_binary = config_home .. "/rex/plugins/rex-fingers/bin/rex-fingers",
 	command_output = config_home .. "/rex/whm/command_output.py",
 	python = "python3",
-	picker_script = config_home .. "/rex/whm/picker.py",
+	picker_binary = os.getenv("WHM_PICKER_BINARY") or "whm-pick",
 }
 
 local loaded, settings = pcall(require, "whm_profile")
