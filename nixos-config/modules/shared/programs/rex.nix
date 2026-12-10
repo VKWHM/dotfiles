@@ -30,7 +30,6 @@
     command_output = "${configDir}/whm/command_output.py";
     python = "${pkgs.python3}/bin/python3";
     picker_script = "${configDir}/whm/picker.py";
-    picker_fzf = "${pkgs.fzf}/bin/fzf";
     picker_native = cfg.nativePickers;
     picker_appearance = config.utils.theme.appearance;
     picker_palettes = import ../utils/catppuccin.nix;
@@ -118,6 +117,13 @@ in {
       inherit source;
       force = true;
     }) plugins;
-    home.packages = with pkgs; [fzf jq worktrunk];
+    home.packages = with pkgs; [
+      fzf
+      jq
+      worktrunk
+      (writeShellScriptBin "whm-pick" ''
+        exec ${python3}/bin/python3 ${root}/whm/picker.py pick "$@"
+      '')
+    ];
   };
 }

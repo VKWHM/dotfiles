@@ -1,3 +1,4 @@
+local surface = require("whm.surface")
 local M = {}
 local pending = {}
 local retiring = {}
@@ -34,25 +35,6 @@ local function run(profile, operation, input)
 	return result and result.ok and result.stdout or nil
 end
 
-local function find_window(ctx)
-	local view, err = rex.session.view({})
-	local window_id
-	local whole_pane
-	local layers = {}
-	for _, window in ipairs(view and view.windows or {}) do
-		for _, layer in ipairs(window.layers or {}) do
-			layers[layer.layer_id] = true
-			for _, block in ipairs(layer.blocks or {}) do
-				if block.block_id == ctx.block_id then
-					window_id = window.window_id
-					whole_pane = layer.kind == "tiled" and #layer.blocks == 1
-				end
-			end
-		end
-	end
-	return window_id, layers, err, whole_pane
-end
-
 function M.show(ctx, options, accept)
 	assert(options.items and #options.items > 0, "No items to pick")
 	local profile = assert(M.profile)
@@ -87,7 +69,7 @@ function M.show(ctx, options, accept)
 	end
 	if profile.picker_native or not ctx.session_id or not ctx.block_id or ctx.server then return native() end
 
-	local window_id, layers, err, whole_pane = find_window(ctx)
+	local window_id, layers, err, whole_pane = surface.find(ctx)
 	if not window_id then
 		if err then error(err, 0) end
 		return native()
@@ -126,7 +108,6 @@ function M.show(ctx, options, accept)
 		cursor = options.cursor or (options.remember and last_choice[options.remember] or nil),
 		appearance = profile.picker_appearance,
 		palettes = profile.picker_palettes,
-		fzf = profile.picker_fzf,
 		session = ctx.session_id,
 		block = ctx.block_id,
 		client = (ctx.origin == "key" or ctx.origin == "palette") and ctx.client_id or nil,
@@ -143,21 +124,11 @@ function M.show(ctx, options, accept)
 	slot.path, slot.token = staged.path, staged.token
 	local old = retiring[ctx.session_id]
 	if old and layers[old] then rex.session.set_layer_state({ layer_id = old, state = "minimized" }) end
-	local layer, layer_error = rex.session.new_layer({
+	local layer, layer_error = surface.open(ctx, {
 		window_id = window_id,
 		bounds = bounds,
-		focus = true,
-		layout = {
-			block = {
-				flavor = "com.superlogical.terminal.shell",
-				label = label_prefix .. options.title,
-				options = {
-					shell = "none",
-					command = { profile.python, profile.picker_script, "show", slot.path },
-					exit = { on_completion = true },
-				},
-			},
-		},
+		title = label_prefix .. options.title,
+		command = { profile.python, profile.picker_script, "show", slot.path },
 	})
 	if not layer then
 		pending[ctx.session_id] = nil
@@ -171,9 +142,10 @@ end
 
 local function handoff(slot, ctx, callback, ...)
 	retiring[ctx.session_id] = slot.layer_id
-	local result = callback(...)
+	local ok, result = pcall(callback, ...)
 	retiring[ctx.session_id] = nil
 	if slot.layer_id then rex.session.close_layer({ layer_id = slot.layer_id }) end
+	if not ok then error(result, 0) end
 	return result
 end
 
