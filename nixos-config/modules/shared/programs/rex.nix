@@ -24,13 +24,18 @@
     rex-fingers = fingers;
     rex-worktrunk = pkgs.fetchFromGitHub sources.rex-worktrunk;
   };
+  whm-ui = pkgs.rustPlatform.buildRustPackage {
+    pname = "whm-ui";
+    version = "0.1.0";
+    src = root + "/whm-ui";
+    cargoLock.lockFile = root + "/whm-ui/Cargo.lock";
+  };
   profile = {
     mac_keys = pkgs.stdenv.hostPlatform.isDarwin;
     hints_binary = "${configDir}/plugins/rex-fingers/bin/rex-fingers";
     command_output = "${configDir}/whm/command_output.py";
     python = "${pkgs.python3}/bin/python3";
-    picker_script = "${configDir}/whm/picker.py";
-    picker_fzf = "${pkgs.fzf}/bin/fzf";
+    picker_binary = "${whm-ui}/bin/whm-pick";
     picker_native = cfg.nativePickers;
     picker_appearance = config.utils.theme.appearance;
     picker_palettes = import ../utils/catppuccin.nix;
@@ -118,6 +123,11 @@ in {
       inherit source;
       force = true;
     }) plugins;
-    home.packages = with pkgs; [fzf jq worktrunk];
+    home.packages = with pkgs; [
+      fzf
+      jq
+      worktrunk
+      whm-ui
+    ];
   };
 }

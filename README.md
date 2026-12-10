@@ -370,7 +370,9 @@ removal. Open an existing session from Go to Anything. The `tp` shell helper
 continues to serve tmux sessions.
 
 **Open Project…**, **Open Utility…**, and the **Terminal History** actions
-share Catppuccin-styled pickers that follow the configured appearance.
+share WHM's own Catppuccin-styled terminal UI that follows the configured
+appearance. Rex hosts the panes; WHM controls their contents without requiring
+fzf for these pickers.
 Utilities use a compact layout with the working directory in the footer.
 Projects and pane selection use a larger browser. Command history and output
 use the widest layout. Previews sit beside the list on wide windows and below
@@ -385,9 +387,38 @@ footer says **Back**. Ctrl+C closes the picker.
 Project session switching from the float uses Rex's
 **Settings → Rex Server → Remote Control** setting. Set
 `home.whmConfig.rex.nativePickers = true` to use the command palette layout
-for these pickers. The command palette also serves as the fallback if fzf is
-unavailable. Native dialogs use Rex's own navigation keys. Individual Command
-History actions are also available in the command palette.
+for these pickers. The command palette also serves as the fallback when the
+local UI cannot be staged or the target is a remote Rex server. Native dialogs
+use Rex's own navigation keys. Individual Command History actions are also
+available in the command palette.
+
+#### Personal pane programs
+
+WHM's internal UI is intentionally small: no plugin SDK, standalone framework,
+or new toolchain. The existing Rex Lua actions keep ownership of their data and
+callbacks. Rust, Ratatui, Tokio and Nucleo power the advanced pickers in
+ordinary Rex panes, not native macOS widgets. Existing fzf integrations outside
+these pickers are unchanged.
+
+After applying the Rex Home Manager module, use the same picker from a shell:
+
+```sh
+fd --type f | whm-pick --title "Files"
+git branch --format='%(refname:short)' | whm-pick --title "Branches"
+printf '%s\n' "one" "two" | whm-pick --multi
+```
+
+It reads newline-delimited items from stdin and prints only the selected
+original values to stdout. Escape or Ctrl+C cancels without returning a value
+(exit 130). `--json` accepts a JSON array of strings or objects with an `id`
+and optional `title`, `subtitle`, `detail`, `icon`, `disabled`, and `preview`.
+`--preview` displays the preview panel. The UI uses the controlling terminal,
+so command substitution and pipelines remain composable. With the manual
+installer, first run `cargo install --path terminal/rex/whm-ui --locked`
+and ensure Cargo's bin directory is on PATH for Rex (or set `WHM_PICKER_BINARY`).
+
+See [the personal UI guide](terminal/rex/README.md) for adding a picker, a
+custom pane program, and the implementation roadmap.
 
 In **Settings → Notifications → Program Activity**, keep tab indicators on
 and limit notifications and sounds to **Blocked** and **Error** if you want
